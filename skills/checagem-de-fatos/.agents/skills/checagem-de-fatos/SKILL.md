@@ -5,9 +5,8 @@ description: >-
   as mensagens de commit de um ramo contra o repositório, um ADR ou nota
   do projeto contra o glossário e o histórico, um capítulo acadêmico
   contra os PDFs que cita. Extrai cada afirmação conferível com a citação
-  literal, confere cada uma na fonte primária em subagentes só de leitura
-  e, onde houver, no Codex como segundo provedor, dá o veredito com a
-  evidência, audita a cadeia do argumento e relata; nunca reescreve as
+  literal e confere a fonte em leituras independentes de Claude e Codex.
+  Dá o veredito com evidência e audita o argumento; nunca reescreve as
   decisões do autor. Carrega o "cartucho" do registro, que mora na skill
   dele. Use antes de um marco (versão, entrega, merge), quando pedirem para
   "checar os fatos" ou uma "checagem adversarial", para conferir o que
@@ -315,8 +314,8 @@ transcrição.
 
 Versão lida: <commit/intervalo/data do artefato>; fontes no git:
   <sha:caminho de cada uma>. Afirmações: N, em B lotes.
-Provedores: Claude <modelo>; Codex <codex --version>, <modelo>, esforço <e>
-  (ou: "só Claude; Codex não rodou: <motivo>").
+Provedores: <coordenador, modelo>; <segundo leitor, modelo, CLI e esforço>
+  (ou: <provedor que rodou>; <leitor pendente e motivo>).
 Vereditos: falso n, impreciso n, enganoso n, sem fonte n, sem acesso n,
   correto n.
 Divergências entre provedores: n (decididas na fonte n, para o autor n).
@@ -328,7 +327,7 @@ Lógica: n achados.
 ## Divergências entre provedores
 ## Mapa do argumento
 ## Pendências   (cada "sem acesso", com a fonte e o motivo; lote que falhou,
-                 chamada do Codex que falhou)
+                 chamada do leitor independente que falhou)
 ```
 
 **8. Passadas.** O cartucho as define. O padrão do capítulo são duas
@@ -393,6 +392,14 @@ finding diz por quê.
 ~~~
 
 ## O segundo provedor: Codex
+
+A receita de `codex exec` abaixo vale quando o Claude coordena. Na
+revisão de ramo conduzida pelo Codex, inclusive na conferência das
+mensagens e da documentação, siga “Quando o Codex conduz” da
+`revisao-rigorosa`: um subagente nativo e uma chamada independente ao
+Claude por lote. Na revisão do texto do TCC, siga o cartucho do
+capítulo: Opus em esforço alto lê as fontes. Preserve em cada caso o
+formato do cartucho e identifique quem devolveu cada leitura.
 
 Subagentes de um modelo dividem os pontos cegos desse modelo, e o agente
 que escreveu o texto é muitas vezes o mesmo modelo. Por isso, onde quer

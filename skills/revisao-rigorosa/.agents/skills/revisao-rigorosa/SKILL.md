@@ -6,8 +6,8 @@ description: >-
   representação melhor, complexidade à altura do problema e nunca quebrar
   quem já usa. Revisa um diff em eixos separados (Normas, Especificação,
   História, Fatos), em subagentes paralelos, para um não mascarar outro,
-  mais um eixo cego noutro provedor (Codex CLI da OpenAI, só leitura), se
-  instalado, e dá um veredito de merge.
+  mais uma leitura cega pelo Claude quando o Codex conduz, ou pelo Codex
+  quando o Claude conduz. Dá um veredito de merge.
   Use quando pedirem revisão no estilo Linus, dura, rigorosa ou franca;
   pedirem para revisar um ramo, um pull request, mudanças em andamento ou
   "revise desde X"; perguntarem se um plano técnico ou design se sustenta;
@@ -56,6 +56,47 @@ Se a resposta à primeira pergunta for "imaginado", o veredito já se sabe.
 Pare antes do passo 4 (os eixos não rodam) e relate só a seção
 `## Três perguntas` e o bloco `## Veredito` do passo 6, com "Não está
 pronto: o problema é imaginado" e por quê.
+
+## Quando o Codex conduz
+
+O Codex fixa a base e a ponta, distribui os eixos Normas, Especificação,
+História e Fatos a subagentes nativos com contexto novo, e verifica os
+achados na fonte. No passo 4, siga a chamada abaixo para o eixo cego.
+As receitas de `codex exec` desta skill e dos cartuchos são para uma
+sessão coordenada pelo Claude. No Codex, os consertos ficam com o
+coordenador, com as mesmas conferências de escopo e de `forca-no-patch`.
+
+Para a leitura cega, prepare um pedido independente com a especificação,
+as normas aplicáveis, a base Linus, os SHAs, as mensagens e a saída de
+`git diff <base>...<ponta>`. Inclua o conteúdo das fontes externas à
+mudança necessário ao julgamento, identificado por `sha:caminho`. Para
+plano, inclua o plano e suas fontes. Deixe de fora o histórico da
+conversa e os achados dos eixos. Peça achados com localização, evidência,
+gravidade e veredito. A partir de uma pasta temporária fora do
+repositório, com o caminho absoluto do pedido em `$pedido`, rode:
+
+```sh
+claude -p --restricted --effort high --tools "" --strict-mcp-config --disable-slash-commands \
+    --no-session-persistence --output-format json < "$pedido"
+```
+
+O Claude lê o material fornecido. Se pedir uma fonte, forneça o trecho
+da revisão fixada e repita o pedido completo, ainda sem os achados dos
+outros eixos. Confira o código de saída, o estado de erro e o resultado
+no JSON. Registre o modelo efetivo quando disponível e a versão da CLI.
+A CLI ausente, sem autenticação ou sem resultado utilizável deixa o
+eixo pendente. Prossiga com os eixos locais e retome a leitura cega
+antes do veredito favorável ou da marca.
+
+Nos pares do eixo Fatos (mensagens e documentação), aplique o contrato
+do cartucho a cada lote. Uma leitura fica com um subagente nativo do
+Codex; a outra usa a mesma chamada independente do Claude, trocando
+`--effort high` por `--effort medium`, com o pedido e as fontes do lote.
+Registre falta de acesso quando o material não bastar. Cada lote tem
+resposta própria, separada do veredito do eixo cego sobre o ramo.
+Peça aos dois leitores uma citação localizada nas fontes enviadas para
+cada veredito, inclusive “correto”. A saída enxuta que o cartucho
+permite com log de comandos só vale quando esse log existe.
 
 ## Modo
 
@@ -121,7 +162,7 @@ limitam:
 
 - **O repositório prevalece.** Uma norma documentada do repositório vence;
   onde ela endossa algo que a base apontaria, retire você mesmo o item da
-  base antes de colá-la no pedido de Normas e no pedido ao Codex.
+  base antes de colá-la no pedido de Normas e no pedido do eixo cego.
 - **Os itens da base são questões de julgamento.** Rotule-os como tais
   ("possível insanidade de caso especial"), nunca como violações duras. Só
   a quebra de uma norma documentada pode ser dura.
@@ -245,10 +286,11 @@ Por padrão, uma mensagem no ramo principal não se reescreve, e o
 repositório que abre exceção para a mensagem ainda não enviada a faz
 depender do aprovo do autor (seção 6 do cartucho de mensagem de commit,
 "Correções e quem aprova"); então este eixo é a última chance de
-consertar um fato errado de graça, com um amend ou um fixup. Ao
-lado do subagente, lance a chamada do Codex que o cartucho manda (a seção
+consertar um fato errado de graça, com um amend ou um fixup. No Codex,
+distribua o par conforme “Quando o Codex conduz”. No Claude, ao lado
+do subagente, lance a chamada do Codex que o cartucho manda (a seção
 "Lotes e modelo" dele, com o preâmbulo da seção "O segundo provedor:
-Codex" da `checagem-de-fatos`), à parte do eixo Codex desta revisão. A
+Codex" da `checagem-de-fatos`), à parte do eixo cego desta revisão. A
 linha de comando também é a da `checagem-de-fatos`, com o esforço
 `medium` dela, e não o `high` do eixo Codex (o porquê está lá). Os
 achados das duas entram em `## Fatos`, passam pelo passo 5 e rodam de
@@ -258,7 +300,7 @@ No mesmo eixo, em paralelo com o par das mensagens, um segundo par
 confere a documentação que o intervalo toca ou torna falsa: o subagente
 do cartucho de documentação, que mora na skill `arquitetura-de-docs`
 (`cartuchos-de-fatos/documentacao.md`, "O pedido ao subagente"), e o
-Codex ao lado dele, com o mesmo pedido e o mesmo esforço `medium`. Ele
+outro provedor, com o mesmo pedido e esforço `medium`. O par
 roda sempre que o eixo Fatos roda e o escopo não sai vazio, também no
 intervalo que muda só
 código, porque um README envelhece pelo código que descreve. Antes de
@@ -274,7 +316,9 @@ rodou até o fim e desde que ponta o escopo se montou; passam pelo passo
 não roda de novo. Sem a skill `arquitetura-de-docs` instalada,
 `## Fatos` diz que a documentação não foi conferida.
 
-**Codex.** Um segundo provedor de modelo, para que a revisão não dependa
+**Eixo cego.** Quando o Codex conduz, use a chamada ao Claude da seção
+“Quando o Codex conduz”. Quando o Claude conduz, o Codex é o segundo
+provedor, para que a revisão não dependa
 de um modelo só. Siga [references/codex.md](references/codex.md): confira
 que o `codex` está instalado e logado, escreva o pedido a ele (as
 três perguntas, a lista de caminhos das normas, a especificação, a base
@@ -311,14 +355,14 @@ impedem que um esconda o outro.
 ## Especificação
 ## História
 ## Fatos
-## Codex
+## <nome do leitor cego: Claude ou Codex>
 
 ## Veredito
 Pronto para o merge | Não está pronto: <os consertos exigidos, o mais importante primeiro>
-Provedores: Claude (<modelo>) + Codex (<modelo>, <esforço>, codex-cli <versão>)
+Provedores: <coordenador e modelo>; <provedor do eixo cego, modelo e versão da CLI, ou motivo da pendência>
 Versões lidas: <base e ponta do intervalo; sha:caminho de cada fonte fora do diff>
 Divergência: os achados bloqueantes que só um provedor levantou; o
-veredito do Codex quando ele difere; ou "nenhuma"
+veredito do eixo cego quando ele difere; ou "nenhuma"
 
 Ideia central: a observação de estrutura de dados ou de design que mais importa.
 Simplificação: a direção que elimina código ou casos especiais.
@@ -337,14 +381,15 @@ não bloqueiam: ficam no eixo deles, para o autor decidir. Num ramo em
 que outros se apoiam, os achados da História também não bloqueiam, porque
 a história dele não se reescreve; vão ao autor como os outros não
 bloqueantes (abaixo), sem o conserto no ramo, que a reescreveria. O
-pedido ao Codex define "bloqueante" pela mesma régua,
+pedido ao leitor cego define "bloqueante" pela mesma régua,
 nos tipos de achado que ele faz.
 
-Um achado do Codex que sobreviveu ao passo 5 conta como qualquer outro: um
+Um achado do leitor cego que sobreviveu ao passo 5 conta como qualquer outro: um
 achado bloqueante conferido bloqueia o merge, seja qual for o provedor que
 o levantou. A linha Divergência mostra onde os dois modelos discordam; ela
-não anula o veredito. Quando o Codex não rodou, a linha Provedores diz
-"só Claude (<modelo>)" e por quê, e não há linha Divergência.
+não anula o veredito. Se apenas um provedor respondeu, registre seu
+nome e o motivo da ausência do outro. Sem duas respostas, omita Divergência.
+Com o Codex na coordenação, o veredito fica pendente até o Claude responder.
 
 Cada achado bloqueante vira um conserto no ramo. O não bloqueante vai
 ao autor no relatório, e ele decide se o achado vira um conserto no
@@ -443,8 +488,8 @@ interfaces tocadas e o caminho de volta. Depois julgue:
 - **Compatibilidade e implantação.** Que comportamento, dado ou interface
   existente muda? Como se migra, e como se volta atrás?
 
-Rode o eixo Codex sobre o plano também, com a variante de plano do
-pedido em [references/codex.md](references/codex.md), antes de
+Rode o eixo cego sobre o plano também, com a chamada de quem conduz e a
+variante de plano do pedido em [references/codex.md](references/codex.md), antes de
 escrever o seu próprio julgamento, e confira os pontos dele contra o
 texto do plano do mesmo jeito. Relate com o mesmo bloco de Veredito,
 linhas Provedores e Divergência incluídas, mas com a linha de veredito
