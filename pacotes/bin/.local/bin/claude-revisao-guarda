@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""claude-revisao-guarda — hook PreToolUse (Bash) do Claude Code.
+"""claude-revisao-guarda — hook PreToolUse do Claude e do adaptador do Codex.
 
 Fecha, do lado do agente, as saídas que o git-revisao não vê:
 
@@ -11,9 +11,9 @@ Fecha, do lado do agente, as saídas que o git-revisao não vê:
   repositório, ou em include.*, que traz outra configuração; trocar
   a configuração global pelo ambiente (GIT_CONFIG_GLOBAL, GIT_CONFIG_COUNT,
   HOME...) antes de um git que commita, mescla, puxa ou envia, porque é a
-  global que liga os hooks do git-revisao; tirar CLAUDECODE do ambiente,
-  pelo qual o pre-commit reconhece o agente; e escrever as notas da
-  revisão sem o git revisao, ou apontar a elas o core.notesRef ou o
+  global que liga os hooks do git-revisao; tirar do ambiente o marcador
+  do Claude ou do Codex pelo qual o pre-commit reconhece o agente; e escrever
+  as notas da revisão sem o git revisao, ou apontar a elas o core.notesRef ou o
   notes.rewriteRef, que forjaria uma marca;
 - recusa o merge pelo GitHub (gh pr merge, a API REST ou a GraphQL), que
   leva código ao main sem passar pelo pre-push;
@@ -38,7 +38,8 @@ Fecha, do lado do agente, as saídas que o git-revisao não vê:
   pergunta ao git se ele é o checkout principal e qual é o ramo
   principal.
 
-Vale para o Bash e para o terminal do app (mcp__terminal__run_in_terminal).
+No Claude, vale para o Bash e para o terminal do app (mcp__terminal__run_in_terminal).
+No Desktop, o adaptador privado passa o evento Bash com turn_id e lê a decisão.
 
 O push sem revisão fica com o pre-push, que estas regras protegem do
 --no-verify e de hook.*. Elas pegam as formas diretas: separam o
@@ -81,7 +82,7 @@ DECLARA = {"export", "declare", "typeset", "local", "readonly"}
 ENV_CONFIG = ("Recusado: trocar a configuração global do git pelo ambiente "
               "desliga os hooks do git-revisao. Para um "
               "repositório de teste, use uma suíte bats ou um script.")
-CLAUDECODE = "Recusado: CLAUDECODE é como o pre-commit do git-revisao reconhece o agente."
+MARCADORES = {"CLAUDECODE", "CODEX_THREAD_ID"}
 GH_MERGE = ("Recusado: o merge pelo GitHub leva código ao main sem o pre-push; mescle no "
             "clone (git merge --ff-only, ou --no-ff) e deixe o push para o autor.")
 GH_AUTH = ("Recusado: este gh (o gh auth, ou o oauth_token do gh config) pode ler, "
@@ -617,7 +618,9 @@ def sem_prefixos(ps, ambiente=None):
                     destino = (ps[i + 1] if i + 1 < len(ps) else "") if separado else m[1]
                     ambiente.append(f"{DIRETORIO}={destino}")
                 elif nome == "env" and re.fullmatch(r"-|-\w*i\w*|--ignore-environment", ps[i]):
-                    ambiente += ["CLAUDECODE=", "HOME="]  # o env -i tira o ambiente todo
+                    # O env -i tira o ambiente todo. No Codex, mostre o
+                    # marcador dele antes do que se confere também no Claude.
+                    ambiente += ["CODEX_THREAD_ID=", "CLAUDECODE=", "HOME="]
                 i += 2 if ps[i] in com_argumento else 1
             else:
                 if nome in PREFIXO_COM_POSICIONAL:
@@ -1106,9 +1109,9 @@ def trocas_de_ambiente(nome, args):
         trocas = [atribuicao(a) for a in args if ATRIBUI.fullmatch(a)]
         nomes = [a.partition("=")[0].removesuffix("+") for a in args
                  if not a.startswith(("-", "+"))]
-        if "CLAUDECODE" in nomes and any((a.startswith("-") and "n" in a[1:]) or
-                                        (a.startswith("+") and "x" in a[1:]) for a in args):
-            trocas.append("CLAUDECODE=")  # export -n tira a variável dos filhos
+        if any((a.startswith("-") and "n" in a[1:]) or
+               (a.startswith("+") and "x" in a[1:]) for a in args):
+            trocas.extend(n + "=" for n in nomes if n in MARCADORES)
         return trocas
     if nome in ("unset", "unsetenv"):
         return [a + "=" for a in args if not a.startswith("-")]
@@ -1418,7 +1421,7 @@ def decisoes_do_ramo(comando, alvo, lugar):
                                   diretorio=lugar.diretorio)
 
 
-def decisoes_simples(comando, nivel, herdado):
+def decisoes_simples(comando, nivel, herdado, codex):
     """As decisões para um Comando: as do comando do começo e as de cada
     comando que ele pode rodar (setsid git, find -exec git).
 
@@ -1431,18 +1434,25 @@ def decisoes_simples(comando, nivel, herdado):
     """
     for roda, proprio, no_meio in comandos_possiveis(comando.palavras, comando.citadas):
         yield from decisoes_do_comando(roda, proprio, comando.entradas, nivel,
-                                       list(herdado) if no_meio else herdado, no_meio)
+                                       list(herdado) if no_meio else herdado, no_meio, codex)
 
 
-def decisoes_do_comando(ps, proprio, entradas, nivel, herdado, no_meio):
+def decisoes_do_comando(ps, proprio, entradas, nivel, herdado, no_meio, codex):
     """As decisões para o comando `ps`, já sem os prefixos, que recebe o
     ambiente `herdado` com as trocas de `proprio`; `no_meio` diz que
     comandos_possiveis o achou no meio das palavras de outro, e o git se lê
     então estrito (chamadas_do_git)."""
     nome = programa(ps[0]) if ps else ""
     novos = list(proprio) + trocas_de_ambiente(nome, ps[1:])
-    if any(v.startswith("CLAUDECODE=") and v != "CLAUDECODE=1" for v in novos):
-        yield "deny", CLAUDECODE
+    for atribuida in novos:
+        chave, _, valor = atribuida.partition("=")
+        if chave not in MARCADORES:
+            continue
+        # O Claude usa 1. O Codex admite um id literal inclusive nos testes;
+        # uma expansão cujo valor só o shell conhece pode deixá-lo vazio.
+        if ((chave == "CLAUDECODE" and valor != "1") or
+                (codex and chave == "CODEX_THREAD_ID" and not re.fullmatch(r"[\w-]+", valor))):
+            yield "deny", f"Recusado: {chave} é como o pre-commit do git-revisao reconhece o agente."
     if nome in MUDAM_DIRETORIO:
         herdado.append(f"{DIRETORIO}={destino_do_cd(nome, ps[1:])}")
         return
@@ -1454,12 +1464,12 @@ def decisoes_do_comando(ps, proprio, entradas, nivel, herdado, no_meio):
         yield "ask", EXCECAO
     if nome == "eval":
         texto = " ".join(ps[2:] if ps[1:2] == ["--"] else ps[1:])
-        yield from decisoes_do_texto(texto, nivel + 1, herdado, proprio, True)
+        yield from decisoes_do_texto(texto, nivel + 1, herdado, codex, proprio, True)
         return
     if nome in NO_MESMO_SHELL:
         # O source /dev/stdin <<< '...' roda o here-string no shell de agora.
         for texto in entradas:
-            yield from decisoes_do_texto(texto, nivel + 1, herdado, proprio, True)
+            yield from decisoes_do_texto(texto, nivel + 1, herdado, codex, proprio, True)
         return
     if nome in SHELLS:
         # Sem o -c, o here-string é o script (bash <<< '...'); com ele, só a
@@ -1467,7 +1477,7 @@ def decisoes_do_comando(ps, proprio, entradas, nivel, herdado, no_meio):
         # mesmo processo filho, um depois do outro, com o mesmo ambiente.
         do_shell = list(herdado) + list(proprio)
         for script in scripts_do_shell(ps) or entradas:
-            yield from decisoes(script, nivel + 1, do_shell)
+            yield from decisoes(script, nivel + 1, do_shell, codex)
         return
     if nome in GH:
         if gh_mescla(ps[1:]):
@@ -1487,11 +1497,11 @@ def decisoes_do_comando(ps, proprio, entradas, nivel, herdado, no_meio):
     if nome == "git":
         lugar = lugar_do_git(ps[1:], ambiente)
         for pares, sub, args in chamadas_do_git(ps[1:], ambiente, estrita=no_meio):
-            yield from decisoes_do_git(pares, sub, args, nivel, ambiente)
+            yield from decisoes_do_git(pares, sub, args, nivel, ambiente, codex)
             yield from decisoes_do_ramo(f"git {sub}", alvo_do_head(sub, args, lugar), lugar)
 
 
-def decisoes_do_git(pares, sub, args, nivel, ambiente):
+def decisoes_do_git(pares, sub, args, nivel, ambiente, codex):
     """As decisões para uma leitura do git (chamadas_do_git) que recebe o
     `ambiente` trocado."""
     # O alias definido por -c roda o valor dele quando é o subcomando.
@@ -1499,7 +1509,7 @@ def decisoes_do_git(pares, sub, args, nivel, ambiente):
         if chave.lower() == f"alias.{sub}".lower() and valor:
             texto = valor[1:] if valor.startswith("!") else "git " + valor
             yield from decisoes_do_texto(" ".join([texto] + [shlex.quote(a) for a in args]),
-                                         nivel + 1, ambiente)
+                                         nivel + 1, ambiente, codex)
     # O git copia, no commit --amend e no rebase, as notas das refs que o
     # notes.rewriteRef (ou o GIT_NOTES_REWRITE_REF) lista: a marca da revisão
     # iria para um commit que ninguém revisou. O core.notesRef gravado faria o
@@ -1530,7 +1540,7 @@ def decisoes_do_git(pares, sub, args, nivel, ambiente):
         # O alias gravado roda depois, quando chamado: confere-se já.
         alias = gravado[1]
         yield from decisoes_do_texto(alias[1:] if alias.startswith("!") else "git " + alias,
-                                     nivel + 1, ambiente)
+                                     nivel + 1, ambiente, codex)
     if sub in GRAVA_SUBS and any(CONFIG_DO_GIT.match(v) for v in ambiente):
         yield "deny", ENV_CONFIG
     if sub == "commit" and pula_hooks(sub, args):
@@ -1547,19 +1557,19 @@ def decisoes_do_git(pares, sub, args, nivel, ambiente):
         yield "ask", EXCECAO
 
 
-def decisoes_do_texto(texto, nivel, ambiente, proprio=(), mesmo_shell=False):
+def decisoes_do_texto(texto, nivel, ambiente, codex, proprio=(), mesmo_shell=False):
     """As decisões para um texto que roda com o `ambiente` e as trocas de
     `proprio`. O que ele troca no ambiente vale para os comandos seguintes de
     fora só quando roda no mesmo shell (eval, source); num processo filho
     (sh -c, $(...), alias), fica nele."""
     local = list(ambiente) + list(proprio)
     antes = len(local)
-    yield from decisoes(texto, nivel, local)
+    yield from decisoes(texto, nivel, local, codex)
     if mesmo_shell:
         ambiente += local[antes:]  # o que o texto acrescentou
 
 
-def decisoes(cmd, nivel=0, ambiente=None):
+def decisoes(cmd, nivel=0, ambiente=None, codex=False):
     """As decisões ("deny" ou "ask", motivo) para um comando e, um nível por
     vez, para cada texto que ele roda (sh -c, eval, source, substituição de
     comando, heredoc lido por um shell, alias), com o ambiente trocado que
@@ -1572,9 +1582,9 @@ def decisoes(cmd, nivel=0, ambiente=None):
     ambiente = [] if ambiente is None else ambiente
     for item in analisar(cmd):
         if isinstance(item, Comando):
-            yield from decisoes_simples(item, nivel, ambiente)
+            yield from decisoes_simples(item, nivel, ambiente, codex)
         else:
-            yield from decisoes_do_texto(item.texto, nivel + 1, ambiente, item.ambiente,
+            yield from decisoes_do_texto(item.texto, nivel + 1, ambiente, codex, item.ambiente,
                                          item.mesmo_shell)
 
 
@@ -1602,7 +1612,10 @@ def main():
     comando = (dados.get("tool_input") or {}).get("command", "")
     if not isinstance(comando, str):
         return 0
-    todas = list(decisoes(comando, 0, [f"{DIRETORIO}={diretorio_do_comando(dados)}"]))
+    # O Desktop identifica o turno na entrada, inclusive se o executor herdar
+    # variáveis de outro cliente. O Claude Code envia o Bash sem turn_id.
+    codex = bool(dados.get("turn_id"))
+    todas = list(decisoes(comando, 0, [f"{DIRETORIO}={diretorio_do_comando(dados)}"], codex))
     if not todas:
         return 0
     # Recusa vence pergunta, venha de que nível vier.

@@ -31,8 +31,9 @@ história dele se condensa antes do merge (passo 5).
    <arquivos>`, e `rm` no arquivo novo); o que tem também mudança de
    outra sessão ou do autor fica, e o agente pergunta ao autor. Uma
    tarefa por ramo, com um nome que a diga, de horas a dois dias. O
-   `claude-revisao-guarda` recusa ao Claude Code, e não ao Codex, as
-   formas diretas de tirar do `main` o HEAD de um checkout principal
+   `claude-revisao-guarda` recusa ao Claude e, quando o adaptador da
+   camada privada está instalado e aceito, ao Codex as formas diretas
+   de tirar do `main` o HEAD de um checkout principal
    (seção *Portões*).
 2. **Primeira versão commitada** assim que funciona, rodada pelo caminho
    da worktree (*Onde a mudança vale*): o Emacs abre sem erro, o fish
@@ -115,14 +116,17 @@ reescrever é o passo 5, e nenhum commit `fixup!` chega ao `main`.
   recusa no commit de merge o assunto "Merge branch '<ramo>'", que o git
   escreve quando o merge vem sem `-m`, e o "Mescla o ramo <ramo>:" (ou o
   "Junta o ramo <ramo>:" antigo) que não diz o que o ramo traz.
-- **Hook do Claude** (`claude-revisao-guarda`, registrado no
+- **Guarda de revisão** (`claude-revisao-guarda`, no
   `~/.claude/settings.json` pelo pacote `claude` ou pelo da camada
-  privada): recusa as formas diretas de pular os hooks (`git
+  privada). No Codex Desktop, o adaptador privado entrega o evento Bash
+  com o identificador do turno e interpreta a decisão do guarda. O guarda
+  recusa as formas diretas de pular os hooks (`git
   commit --no-verify` ou `-n`, `git push`, `merge` ou `pull` com
   `--no-verify`, também num alias gravado, mexer em `core.hooksPath`,
   `hook.*` ou `include.*`, trocar a configuração global pelo
-  ambiente num commit, merge, pull ou push, tirar `CLAUDECODE` do
-  ambiente, pelo qual o pre-commit reconhece o agente), escrever as notas da
+  ambiente num commit, merge, pull ou push, tirar `CLAUDECODE` do ambiente
+  ou, no Codex, tirar `CODEX_THREAD_ID`, pelos quais o pre-commit reconhece
+  o agente), escrever as notas da
   revisão à mão ou apontar a elas o `core.notesRef` ou o
   `notes.rewriteRef`, o merge pelo GitHub, o `gh` com a palavra `auth`,
   menos as formas do `gh auth status` sem o token e da ajuda que o

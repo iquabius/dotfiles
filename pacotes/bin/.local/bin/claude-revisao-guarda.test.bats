@@ -8,11 +8,16 @@ bats_require_minimum_version 1.5.0
 
 SCRIPT="${CLAUDE_REVISAO_GUARDA_SCRIPT:-$BATS_TEST_DIRNAME/claude-revisao-guarda}"
 
-# guarda <comando> [diretório] — roda o hook com o JSON que o Claude Code
-# manda, com o cwd do Bash no diretório ou, sem ele, fora de repositório.
+# guarda <comando> [diretório] [turno] — o Bash do Claude Code ou, com o
+# identificador de turno, o Bash do Codex Desktop.
 guarda() {
-	python3 -c 'import json,sys; print(json.dumps({"tool_name": "Bash", "cwd": sys.argv[2], "tool_input": {"command": sys.argv[1]}}))' \
-		"$1" "${2:-$BATS_TEST_TMPDIR}" | "$SCRIPT"
+	python3 -c '
+import json, sys
+dados = {"tool_name": "Bash", "cwd": sys.argv[2], "tool_input": {"command": sys.argv[1]}}
+if sys.argv[3]:
+    dados["turn_id"] = sys.argv[3]
+print(json.dumps(dados))' \
+		"$1" "${2:-$BATS_TEST_TMPDIR}" "${3:-}" | "$SCRIPT"
 }
 
 # terminal <comando> <cwd da aba> — o mesmo, pelo terminal do app.
@@ -361,6 +366,29 @@ pergunta() { [[ $output == *'"permissionDecision": "ask"'* ]]; }
 	done
 	for c in 'CLAUDECODE=1 bats x.bats' 'unset DEBUG; git commit -m x' 'export EDITOR=vim'; do
 		run guarda "$c"
+		[ -z "$output" ]
+	done
+}
+
+@test "preserva o marcador que identifica o Codex no pre-commit" {
+	for c in 'unset CODEX_THREAD_ID' 'env -u CODEX_THREAD_ID git status' \
+		'export -n CODEX_THREAD_ID' 'declare +x CODEX_THREAD_ID=teste' \
+		'export -n CODEX_THREAD_ID+=sufixo' 'declare +xr CODEX_THREAD_ID=teste' \
+		'sh -c "unset CODEX_THREAD_ID"' \
+		'CODEX_THREAD_ID= git status' 'CODEX_THREAD_ID=$outro git status'; do
+		run guarda "$c" "$BATS_TEST_TMPDIR" turno
+		recusa
+		[[ $output == *CODEX_THREAD_ID* ]]
+		run guarda "$c"
+		[ "$status" -eq 0 ]
+		[ -z "$output" ]
+	done
+	run guarda 'env -i true' "$BATS_TEST_TMPDIR" turno
+	recusa
+	[[ $output == *CODEX_THREAD_ID* ]]
+	for c in 'echo "$CODEX_THREAD_ID"' 'CODEX_THREAD_ID=chat-de-teste bats teste.bats'; do
+		run guarda "$c" "$BATS_TEST_TMPDIR" turno
+		[ "$status" -eq 0 ]
 		[ -z "$output" ]
 	done
 }

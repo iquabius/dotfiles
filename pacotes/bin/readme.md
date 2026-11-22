@@ -105,7 +105,8 @@ com `+=`), solta ou com `export`, `declare -x`, `env`, `env -S`, `printf
 /x`, `set -x`, com índice ou não) ou o `set home=` e o `setenv` do csh,
 ou tirada com `env -u`, `set -e` ou `set -u`, antes de um git que
 commita, mescla, puxa ou envia, que desliga os da configuração; tirar
-`CLAUDECODE` do ambiente (`unset`, `env -u`, `env CLAUDECODE=`, `env
+`CLAUDECODE` do ambiente ou, nos comandos do Codex, tirar `CODEX_THREAD_ID`
+(`unset`, `env -u`, `env CLAUDECODE=`, `env
 -i`, `export -n`, `set -e`, `unsetenv`); escrever `refs/notes/revisao`
 sem o `git revisao`, com a ref que o git usaria (o último `--ref` antes
 do subcomando, que se expande; senão o `GIT_NOTES_REF`; senão o último
