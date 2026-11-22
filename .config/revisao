@@ -15,4 +15,5 @@ tests/
 *.sh
 pacotes/ssh/.ssh/rc
 pacotes/git/.gitconfig
+pacotes/asdf/.bash_profile
 pacotes/claude/

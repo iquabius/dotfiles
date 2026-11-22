@@ -31,7 +31,7 @@ resto da raiz o Stow não liga.
 | `vscode-oss`, `vscodium`, `cursor` | apontam para o `vscode` via symlink (mesmos ajustes) |
 | `latexmk` | `~/.config/latexmk` |
 | `ytdlp` | `~/.config/yt-dlp` |
-| `asdf` | `~/.tool-versions` (versões globais de nodejs, pnpm, yarn, deno, erlang e elixir) |
+| `asdf` | `~/.tool-versions` (versões globais) e `~/.bash_profile` (shims no Bash de login) |
 | `darkman` | `~/.config/darkman` e os scripts de transição em `~/.local/share/{light,dark}-mode.d` **(Linux)** |
 | `openwhispr` | `~/.config/autostart/openwhispr-fontconfig.desktop` e `~/.config/open-whispr/fonts.conf` **(Linux)** |
 | `bin` | `~/.local/bin/`: os comandos do repositório, listados no [`pacotes/bin/readme.md`](pacotes/bin/readme.md) |
@@ -368,7 +368,12 @@ chsh -s /usr/bin/fish    # pede a sua senha, não a de root
 
 ### 6. Ferramentas do asdf
 
-O pacote `asdf` traz só o `~/.tool-versions`; o asdf em si vem de fora.
+O pacote `asdf` traz o `~/.tool-versions` e o perfil do Bash de login,
+usado também pelo Codex. O perfil lê o `~/.bash_login` ou `~/.profile`
+do usuário antes de incluir os shims no `PATH`. Quem já tinha o pacote
+instalado roda `stow asdf` no checkout principal depois do merge para
+criar o novo link. Um `~/.bash_profile` próprio precisa ser conciliado
+com o do pacote. O asdf em si vem de fora.
 **(macOS)** `brew install asdf`. **(Linux)** siga a instalação do site do
 asdf. O `config.fish` põe os shims no `PATH` quando o `asdf` existe.
 
