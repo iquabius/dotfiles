@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# O PATH do executor pode incluir ~/.local/bin sem incluir os shims.
+nome=${0##*/}
+dados=${ASDF_DATA_DIR:-$HOME/.asdf}
+shim="$dados/shims/$nome"
+
+if [[ -x $shim ]]; then
+    # A consulta usa node para os dois nomes. O npm pode vir de um shim do
+    # plugin até quando o asdf seleciona o Node do sistema.
+    tipo=$(asdf env node printenv ASDF_INSTALL_TYPE) || exit $?
+    case $tipo in
+    system) ;;
+    version | ref | path) exec "$shim" "$@" ;;
+    *)
+        printf 'asdf: tipo de instalação do Node desconhecido: %s\n' "$tipo" >&2
+        exit 1
+        ;;
+    esac
+fi
+
+# Procura o executável do sistema, inclusive quando o asdf está ausente.
+while IFS= read -r candidato; do
+    if [[ ! $candidato -ef $0 && ! $candidato -ef $shim &&
+        ! $candidato -ef $dados/plugins/nodejs/shims/$nome ]]; then
+        exec "$candidato" "$@"
+    fi
+done < <(type -aP "$nome")
+printf '%s: executável ausente no PATH\n' "$nome" >&2
+exit 127

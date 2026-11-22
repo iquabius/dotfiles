@@ -1,6 +1,7 @@
 # Verificações dos scripts de shell. `make` roda tudo.
 SCRIPTS := pacotes/bin/.local/bin/skills-sync scripts/testes-da-revisao \
-           .githooks/pre-commit .githooks/post-merge pacotes/asdf/.bash_profile
+           .githooks/pre-commit .githooks/post-merge pacotes/asdf/.bash_profile \
+           pacotes/asdf/.local/bin/node
 
 .PHONY: check lint fmt test
 

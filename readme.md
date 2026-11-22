@@ -31,7 +31,7 @@ resto da raiz o Stow não liga.
 | `vscode-oss`, `vscodium`, `cursor` | apontam para o `vscode` via symlink (mesmos ajustes) |
 | `latexmk` | `~/.config/latexmk` |
 | `ytdlp` | `~/.config/yt-dlp` |
-| `asdf` | `~/.tool-versions` (versões globais) e `~/.bash_profile` (shims no Bash de login) |
+| `asdf` | Versões globais em `~/.tool-versions`, shims no Bash de login e comandos `node` e `npm` em `~/.local/bin` |
 | `darkman` | `~/.config/darkman` e os scripts de transição em `~/.local/share/{light,dark}-mode.d` **(Linux)** |
 | `openwhispr` | `~/.config/autostart/openwhispr-fontconfig.desktop` e `~/.config/open-whispr/fonts.conf` **(Linux)** |
 | `bin` | `~/.local/bin/`: os comandos do repositório, listados no [`pacotes/bin/readme.md`](pacotes/bin/readme.md) |
@@ -370,12 +370,17 @@ chsh -s /usr/bin/fish    # pede a sua senha, não a de root
 
 O pacote `asdf` traz o `~/.tool-versions` e o perfil do Bash de login,
 usado também pelo Codex. O perfil lê o `~/.bash_login` ou `~/.profile`
-do usuário antes de incluir os shims no `PATH`. Quem já tinha o pacote
-instalado roda `stow asdf` no checkout principal depois do merge para
-criar o novo link. Um `~/.bash_profile` próprio precisa ser conciliado
-com o do pacote. O asdf em si vem de fora.
+do usuário antes de incluir os shims no `PATH`. Um `~/.bash_profile`
+próprio precisa ser conciliado com o do pacote. O asdf em si vem de fora.
 **(macOS)** `brew install asdf`. **(Linux)** siga a instalação do site do
 asdf. O `config.fish` põe os shims no `PATH` quando o `asdf` existe.
+
+Quando o `PATH` do executor inclui `~/.local/bin` e deixa de fora os
+shims, os comandos `node` e `npm` do pacote consultam o asdf para usar
+a versão do projeto. A seleção `system` procura o executável do sistema.
+Com o shim instalado, o asdf também precisa estar no `PATH`.
+Depois de integrar o pacote, rode `stow asdf` no checkout principal
+para criar os links e confira `node --version` e `npm --version` no projeto.
 
 O asdf não tem arquivo de plugins, e `asdf install` falha para ferramenta
 sem plugin. A primeira coluna do `.tool-versions` é o nome curto de cada
