@@ -88,6 +88,13 @@ A CLI ausente, sem autenticação ou sem resultado utilizável deixa o
 eixo pendente. Prossiga com os eixos locais e retome a leitura cega
 antes do veredito favorável ou da marca.
 
+Concluída a leitura cega, o Codex confere os achados e emite o veredito.
+Se for preciso condensar a série, siga o passo 7 e confira a ponta nova.
+Com “Pronto para o merge” na ponta final, rode o portão do repositório.
+Depois que os testes passarem e a marca for gravada, entregue ao autor
+o nome do ramo local, o SHA e o relatório. O autor faz o merge, o push
+e o fechamento da tarefa.
+
 Nos pares do eixo Fatos (mensagens e documentação), aplique o contrato
 do cartucho a cada lote. Uma leitura fica com um subagente nativo do
 Codex; a outra usa a mesma chamada independente do Claude, trocando
@@ -464,9 +471,10 @@ pedir:
   `git log --format=%B <base>..HEAD | grep -n '^#'` com os arquivos das
   mensagens.
 
-Condensar não é fazer o merge. Depois da série nova e dos eixos de novo,
-relate outra vez com o bloco do passo 6, com o veredito novo, e pare: o
-merge e o push ficam com o usuário ou com o fluxo do repositório.
+Depois da condensação, emita o veredito da ponta nova pelo passo 6.
+No Codex, conclua a marcação e a entrega conforme “Quando o Codex conduz”.
+No fluxo conduzido pelo Claude, entregue o veredito; o merge e o push
+seguem a atribuição do usuário ou do repositório.
 
 Pule este passo quando o repositório proibir reescrever um ramo não
 mesclado, ou quando o ramo já tiver sido enviado por push para outros se
