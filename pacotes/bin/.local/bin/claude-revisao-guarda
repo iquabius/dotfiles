@@ -1104,8 +1104,10 @@ def trocas_de_ambiente(nome, args):
     valor) que o comando `nome` com estes `args` faz, se é de MUDAM_AMBIENTE."""
     if nome in DECLARA:
         trocas = [atribuicao(a) for a in args if ATRIBUI.fullmatch(a)]
-        nomes = [a.split("=", 1)[0] for a in args if not a.startswith(("-", "+"))]
-        if "CLAUDECODE" in nomes and any(a in ("-n", "+x") for a in args):
+        nomes = [a.partition("=")[0].removesuffix("+") for a in args
+                 if not a.startswith(("-", "+"))]
+        if "CLAUDECODE" in nomes and any((a.startswith("-") and "n" in a[1:]) or
+                                        (a.startswith("+") and "x" in a[1:]) for a in args):
             trocas.append("CLAUDECODE=")  # export -n tira a variável dos filhos
         return trocas
     if nome in ("unset", "unsetenv"):

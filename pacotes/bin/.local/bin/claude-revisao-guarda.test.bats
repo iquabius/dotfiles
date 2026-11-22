@@ -354,7 +354,8 @@ pergunta() { [[ $output == *'"permissionDecision": "ask"'* ]]; }
 		'env -i PATH=/usr/bin git commit -m x' 'export CLAUDECODE=0' \
 		'/usr/bin/env -u CLAUDECODE git commit -m x' "env -S 'CLAUDECODE= git commit -m x'" \
 		'nice unset CLAUDECODE' 'export -n CLAUDECODE' 'CLAUDECODE=; git commit -m x' \
-		'export -n CLAUDECODE=1; git commit -m x' 'declare +x CLAUDECODE=1'; do
+		'export -n CLAUDECODE=1; git commit -m x' 'declare +x CLAUDECODE=1' \
+		'declare +xr CLAUDECODE'; do
 		run guarda "$c"
 		recusa
 	done
