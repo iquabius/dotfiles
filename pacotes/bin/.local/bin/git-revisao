@@ -42,7 +42,7 @@ mudança nos caminhos de código fora do commit; falhou, não marca. A
 exceção não roda o teste.
 
 As notas ficam no clone: o pre-push recusa enviá-las. Agente é quem roda
-com CLAUDECODE no ambiente, como o Bash do Claude Code.
+com CLAUDECODE (Claude Code) ou CODEX_THREAD_ID (Codex) no ambiente.
 """
 
 import datetime as dt
@@ -393,7 +393,7 @@ def cmd_pre_push(args):
 # pre-commit ------------------------------------------------------------------
 
 def cmd_pre_commit(_args):
-    if not os.environ.get("CLAUDECODE"):
+    if not (os.environ.get("CLAUDECODE") or os.environ.get("CODEX_THREAD_ID")):
         return 0
     ramo = git_s("symbolic-ref", "--short", "-q", "HEAD", ok=(0, 1))
     if ramo not in PRINCIPAIS or resolver("MERGE_HEAD"):

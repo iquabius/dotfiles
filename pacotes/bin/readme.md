@@ -69,7 +69,7 @@ o que ela deixou de fora.
   antes da marca. O octopus conta pelo `--cc`. Também recusa enviar
   `refs/notes/revisao`: as notas ficam no clone.
 - **pre-commit** (`[hook "revisao-commit"]`): recusa o commit de agente
-  (`CLAUDECODE` no ambiente, como no Bash do Claude Code) no `main` que
+  (`CLAUDECODE` ou `CODEX_THREAD_ID` no ambiente) no `main` que
   mexa no código; o que entra no commit vem do índice, então `git commit
   -a` e `git commit -- <arquivos>` contam. Concluir um merge passa. O git
   não chama o pre-commit em `cherry-pick`, `revert` nem `am`, salvo no

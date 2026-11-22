@@ -11,7 +11,7 @@ SCRIPT="${GIT_REVISAO_SCRIPT:-$BATS_TEST_DIRNAME/git-revisao}"
 setup() {
 	export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 	export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-	unset CLAUDECODE
+	unset CLAUDECODE CODEX_THREAD_ID
 	cd "$BATS_TEST_TMPDIR"
 	git init -q --bare remoto.git
 	git init -q -b main repo
@@ -621,8 +621,7 @@ teste() {
 	[[ $output == *"bin/x"* ]]
 }
 
-@test "pre-commit: agente no main com código é recusado; texto e ramo passam" {
-	export CLAUDECODE=1
+confere_commit_de_agente() {
 	echo x >bin/x && git add bin/x
 	run git commit -qm x
 	[ "$status" -ne 0 ]
@@ -633,6 +632,16 @@ teste() {
 	git switch -qc tarefa
 	run muda bin/x
 	[ "$status" -eq 0 ]
+}
+
+@test "pre-commit: Claude no main com código é recusado; texto e ramo passam" {
+	export CLAUDECODE=1
+	confere_commit_de_agente
+}
+
+@test "pre-commit: Codex no main com código é recusado; texto e ramo passam" {
+	export CODEX_THREAD_ID=chat-de-teste
+	confere_commit_de_agente
 }
 
 @test "pre-commit: commit -- arquivo e commit -a também são vistos" {
@@ -646,7 +655,7 @@ teste() {
 	[ "$status" -ne 0 ]
 }
 
-@test "pre-commit: sem CLAUDECODE, a pessoa commita no main" {
+@test "pre-commit: a pessoa commita código no main" {
 	run muda bin/x
 	[ "$status" -eq 0 ]
 }
