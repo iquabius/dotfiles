@@ -14,8 +14,9 @@ ligados pelo pacote `git`.
 
 Todo trabalho, de pessoa ou de agente, chega ao `main` assim (decisão de
 2026-10-07, revista em 2026-10-14). O que está no `main` ou foi enviado é
-registro e não se reescreve; o ramo ainda não mesclado é rascunho, e a
-história dele se condensa antes do merge (passo 5).
+registro e não se reescreve; o ramo ainda não mesclado, e em que ninguém
+mais se apoia, é rascunho, e a história dele se condensa antes do merge
+(passo 5).
 
 1. **Worktree em ramo próprio.** O checkout principal (`~/.dotfiles`)
    fica no `main`: outras sessões e o editor commitam ali, e um ramo nele
