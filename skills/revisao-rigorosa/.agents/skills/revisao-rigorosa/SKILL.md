@@ -315,7 +315,8 @@ lançar, monte o escopo como o cartucho manda (a seção 1 dele): na
 primeira rodada, o escopo inteiro; da segunda em diante, só o que a
 mudança desde a ponta da última rodada em que o par rodou até o fim
 alcança, mais os documentos dos achados bloqueantes dela; a ponta de
-cada rodada é a da linha "Versões lidas" do relatório dela. Os achados
+cada rodada é a da linha "Versões lidas" do relatório dela. Sem rodada
+anterior em que o par rodou até o fim, o escopo é o inteiro. Os achados
 entram em `## Fatos`, num bloco "Documentação", que diz também se o par
 rodou até o fim e desde que ponta o escopo se montou; passam pelo passo
 5 e bloqueiam pela régua do cartucho
