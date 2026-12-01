@@ -34,6 +34,7 @@ comando continue curto por mais longo que seja o pedido:
 
 ```bash
 codex exec -m gpt-6.2-sol -c model_reasoning_effort=high \
+  -c 'service_tier="priority"' \
   --sandbox read-only --ephemeral --color never \
   -C "$(git rev-parse --show-toplevel)" \
   -o <dir>/codex-review.md - < <dir>/codex-pedido.md \
@@ -79,6 +80,14 @@ codex exec -m gpt-6.2-sol -c model_reasoning_effort=high \
   quê. O `high` não vale para o eixo Fatos: as chamadas do Codex dele
   (as das mensagens e as da documentação) seguem a linha de comando da
   `checagem-de-fatos`, com `medium`, e o porquê está lá.
+- `service_tier="priority"`: o modo rápido, decisão do autor de
+  2026-12-01, para encurtar a espera da revisão pelo Codex. Em
+  `~/.codex/models_cache.json`, o tier `priority` do `gpt-6.2-sol` se
+  descreve como "2x speed, increased usage": o dobro da velocidade, com
+  mais uso da cota. O `service_tier = "default"` do
+  `~/.codex/config.toml` fica como está, porque a chamada se configura
+  só pelas opções; as do eixo Fatos levam o mesmo `-c`, pela linha de
+  comando da `checagem-de-fatos`.
 - O Codex acha sozinho as skills instaladas em `~/.agents/skills`: em
   2026-10-26, com um pedido sem a linha que proíbe abrir skills, ele
   abriu o `SKILL.md` desta skill e disse que a aplicaria, embora o

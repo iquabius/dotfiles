@@ -480,6 +480,7 @@ plano:
 command -v codex && codex --version && codex login status
 codex exec --sandbox read-only --ephemeral --color never \
     -m gpt-6.2-sol -c model_reasoning_effort=medium \
+    -c 'service_tier="priority"' \
     -C <repository or sources dir> -o <dir>/codex-<batch>.md \
     - < <dir>/pedido-<batch>.md > <dir>/codex-<batch>.log 2>&1
 ```
@@ -513,6 +514,13 @@ codex exec --sandbox read-only --ephemeral --color never \
   Confira a linha `reasoning effort: medium` do cabeçalho do log (`head
   -11`): a chamada com outro esforço, ou sem a linha, falha como as de
   "Quando o Codex não está lá", abaixo.
+- `service_tier="priority"`: o modo rápido, decisão do autor de
+  2026-12-01, para encurtar a espera da etapa 4 pelo Codex. Em
+  `~/.codex/models_cache.json`, o tier `priority` do `gpt-6.2-sol` se
+  descreve como "2x speed, increased usage": o dobro da velocidade, com
+  mais uso da cota. O `service_tier = "default"` do
+  `~/.codex/config.toml` fica como está, porque a chamada se configura
+  só pelas opções, como diz o item do modelo e do esforço.
 - Fora de um repositório git (uma pasta de PDFs), acrescente
   `--skip-git-repo-check`.
 - O login é do autor: o agente nunca roda `codex login` nem digita uma
