@@ -1,4 +1,4 @@
-# Verificações dos scripts de shell. `make` roda tudo.
+# Verificações dos scripts de shell e das suítes das skills. `make` roda tudo.
 SCRIPTS := pacotes/bin/.local/bin/skills-sync scripts/testes-da-revisao \
            .githooks/pre-commit .githooks/post-merge pacotes/asdf/.bash_profile \
            pacotes/asdf/.local/bin/node
@@ -14,5 +14,13 @@ lint:
 fmt:
 	shfmt -i 4 -w $(SCRIPTS)
 
+# Suítes Python das skills (skills/<nome>/.agents/skills/<nome>/tests): cada
+# uma roda da raiz da skill, só com a biblioteca padrão e sem rede.
+PYTESTS := $(wildcard skills/*/.agents/skills/*/tests)
+
 test:
 	bats tests/ pacotes/bin/.local/bin/
+	@for t in $(PYTESTS); do \
+		echo "unittest $$t"; \
+		(cd "$$t/.." && python3 -B -m unittest discover -s tests -q) || exit 1; \
+	done

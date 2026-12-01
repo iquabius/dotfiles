@@ -10,6 +10,8 @@ Makefile
 pacotes/bin/.local/bin/
 scripts/
 tests/
+skills/*/.agents/skills/*/scripts/*
+skills/*/.agents/skills/*/tests/*
 *.el
 *.fish
 *.sh
