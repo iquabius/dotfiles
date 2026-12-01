@@ -19,6 +19,12 @@ checagem-de-fatos
 revisao-de-usabilidade
 matriz-de-decisao
 
+# Documentação: escrever, revisar e reorganizar notas e páginas de entrada
+# com as lentes da revisao-de-usabilidade e as Dimensões Cognitivas. Guarda
+# o cartucho de documentação que a revisao-rigorosa e a checagem-de-fatos
+# leem, em cartuchos-de-fatos/documentacao.md.
+arquitetura-de-docs
+
 # Mapa de tickets de decisão para trabalho maior que uma sessão
 # (mattpocock/skills, MIT), com as skills que a wayfinder chama. A
 # setup-matt-pocock-skills escreve o doc do rastreador de cada repositório,
