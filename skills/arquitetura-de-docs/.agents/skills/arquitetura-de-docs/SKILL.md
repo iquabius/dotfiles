@@ -305,8 +305,9 @@ renomear qualquer outra coisa ainda espera um sim. Leia antes o
 defeito:
 
 - **Um tipo de mudança por commit:** mover (só com a troca mecânica de
-  caminhos), retitular ou renumerar no lugar, dividir ou juntar, escrever
-  conteúdo novo (aberturas, a página de entrada, linhas de tipo), registrar
+  caminhos e a nova quebra de linhas que ela força), retitular ou
+  renumerar no lugar, dividir ou juntar, escrever conteúdo novo
+  (aberturas, a página de entrada, linhas de tipo), registrar
   a estrutura. Assim um revisor confere cada um pelo próprio
   invariante.
 - **Prove a mudança de lugar pela conservação**, com o
