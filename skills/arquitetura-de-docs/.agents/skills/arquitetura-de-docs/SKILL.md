@@ -203,7 +203,7 @@ vez e mantenha as notas separadas até o relatório.
 
 | Lente | Lê | Referência | Destino |
 |---|---|---|---|
-| **Orientação** | o teste do porta-malas na página de entrada e em cada nota; cada tarefa percorrida a partir da entrada; a linha de tipo; a abertura (conclusão primeiro) | `references/lentes.md` | todos |
+| **Orientação** | o teste do porta-malas na página de entrada e em cada nota; cada tarefa percorrida a partir da entrada; a linha de tipo; a abertura (conclusão primeiro); a revelação progressiva, que liga essas regras | `references/lentes.md` | todos |
 | **Arquitetura da informação** | a taxonomia (por assunto, por histórico, por fonte, por data); o critério de colocação, e se uma nota nova pode ser colocada sem perguntar; sobreposição e duplicação entre notas; nomes paralelos; raiz contra pastas | `references/lentes.md` | todos |
 | **Estrutura e formatação** | hierarquia de títulos; ordem das seções (conclusão primeiro, histórico por último); tabelas contra prosa; ênfase de termos do domínio; títulos numerados; blocos de código | `references/lentes.md` | todos |
 | **Termos** | um termo por conceito entre páginas; o glossário da casa; uma legenda definida uma vez | `references/lentes.md` | todos |

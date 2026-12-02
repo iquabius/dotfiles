@@ -5,6 +5,7 @@ informação, estrutura e formatação, termos, links. Cada seção diz o que
 ler, as perguntas a fazer como a persona, os IDs que ela costuma emitir e as
 formas do conserto. A lente da leitura em voz alta é o `texto.md` da
 revisao-de-usabilidade; a lente da notação é o `dimensoes-cognitivas.md`.
+As fontes citadas nas lentes ficam na seção "Fontes", no fim.
 
 ## Orientação
 
@@ -27,7 +28,24 @@ caminho termina num link quebrado).
 **Conclusão primeiro.** Uma nota abre com o que conclui ou oferece, depois o
 material que a sustenta, e fecha com o histórico. Uma nota que abre com
 como o material foi juntado faz todo leitor pagar pela cronologia do autor
-(`ORDEM-TROCADA`, `HISTORICO-NO-MEIO`).
+(`ORDEM-TROCADA`, `HISTORICO-NO-MEIO`). É a pirâmide invertida do
+jornalismo: a conclusão, depois o que a sustenta, e o histórico no fim
+(Nielsen, 1996).
+
+**Revelação progressiva.** O leitor vê primeiro o pouco de que quase todos
+precisam e chega ao resto quando o pede: o essencial em cima, o detalhe um
+nível abaixo, numa seção ou nota a que um link leva (Nielsen, 2006, que
+estende o conceito da interface ao hipertexto; na escrita, Redish, 2012, e
+Google, *Technical Writing Two*). Três regras desta skill a aplicam em três
+escalas: o teste do porta-malas, na página que se abre; a conclusão
+primeiro, na nota; o histórico por último, no fim da nota (lente
+Estrutura e formatação). A divisão erra dos dois lados: o essencial
+enterrado abaixo do detalhe (a procedência antes da conclusão é
+`ORDEM-TROCADA`) ou o detalhe raro ocupando a abertura. A passagem ao nível seguinte só funciona se o link ou o título
+diz o que há lá (lente Links). O cartão cita a regra que falhou, e não o
+conceito. Não confundir com a avaliação progressiva das Dimensões
+Cognitivas (`DC-AVALIACAO-PROGRESSIVA`), que é conferir trabalho feito pela
+metade.
 
 ### Anatomia de uma página de entrada
 
@@ -135,7 +153,9 @@ autor, cada uma com um custo típico:
   com o diretório de trabalho dito quando importa.
 - **Histórico por último.** Procedência, mudanças de lugar e versões
   passadas vão numa seção de fechamento ("Histórico"), para que o topo da
-  nota seja o presente dela.
+  nota seja o presente dela. O histórico de um projeto não cabe nas
+  seções de abertura de quem está começando; se for útil, um link leva a
+  ele (Google, *Technical Writing Two*).
 
 ## Termos
 
@@ -198,3 +218,17 @@ caminho de cada tarefa, à mão.
 - **O texto do link diz aonde ele vai.** "Clique aqui" e "isto" falham com a
   persona que passa os olhos atrás de um destino, e falham com os leitores de
   tela no HTML.
+
+## Fontes
+
+- Google. *Technical Writing Two*, unidade "Organizing large documents",
+  seção "Disclose information progressively".
+  <https://developers.google.com/tech-writing/two/large-docs>
+- Nielsen, J. (1996). Inverted pyramids in cyberspace. Nielsen Norman
+  Group. <https://www.nngroup.com/articles/inverted-pyramids-in-cyberspace/>
+- Nielsen, J. (2006). Progressive disclosure. Nielsen Norman Group, seção
+  "Applications vs. Websites".
+  <https://www.nngroup.com/articles/progressive-disclosure/>
+- Redish, J. (2012). *Letting Go of the Words: Writing Web Content that
+  Works*, 2ª ed. Morgan Kaufmann. Cap. 7, "Layering with progressive
+  disclosure", p. 141-142.
