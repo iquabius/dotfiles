@@ -78,10 +78,10 @@ a cada rodada; senão, vai para a pasta do material dela".
 
 **Sobreposição e duplicação.** Para cada assunto que as tarefas nomeiam,
 liste toda nota que o discute. Mais de uma sem papéis distintos é
-`SOBREPOSICAO`; o mesmo trecho em dois lugares é `ITEM-DUPLICADO` e uma
-dependência oculta das DCs. O conserto é um lugar canônico mais ponteiros, e
-o cartão diz qual cópia é a canônica e por quê. Se a casa não a definiu,
-pergunte ao autor qual manter.
+`SOBREPOSICAO`; o mesmo trecho em dois lugares, sem marca de qual é o
+canônico, é `ITEM-DUPLICADO` e uma dependência oculta das DCs. O conserto
+é um lugar canônico mais ponteiros, e o cartão diz qual cópia é a canônica
+e por quê. Se a casa não a definiu, pergunte ao autor qual manter.
 
 **Nomes.** O nome do arquivo ajuda pessoas e agentes a escolher qual nota
 abrir. Confira que cada nome diz o que o arquivo guarda (`NOME-FALSO`), que
@@ -161,9 +161,11 @@ sinônimos deles.
 caminho de cada tarefa, à mão.
 
 - **Os dois sentidos.** Para cada nota: para onde ela aponta, e quem aponta
-  para ela? Uma nota para a qual nada aponta é uma `ORFA`. Um trecho canônico
-  que não diz quem o ecoa é `LINK-DE-MAO-UNICA`, e toda mudança nele é uma
-  edição em cadeia de que ninguém vai lembrar (`DC-DEPENDENCIA-OCULTA`).
+  para ela? Uma nota para a qual nenhuma outra página aponta e que nenhuma
+  outra página nomeia é uma `ORFA`. Um trecho canônico que não diz quem o
+  ecoa, quando a tarefa precisa saber, é `LINK-DE-MAO-UNICA`, e a mudança
+  nele que afeta os ecos vira uma edição em cadeia fácil de esquecer
+  (`DC-DEPENDENCIA-OCULTA`).
   Para uma nota prestes a mudar de lugar, o `doc_links.py refs <path>` lista
   referências reconhecidas nas duas formas em `.md`, `.markdown`, `.org`,
   `.html`, `.htm`, `.txt`, `.rst`, `.tex`, `.bib` e `.adoc`, fora de blocos
