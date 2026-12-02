@@ -206,6 +206,18 @@ class Check(unittest.TestCase):
             "docs/README.md:3: md-link -> /docs/sumiu.md: no such file",
             "docs/README.md:6: md-refdef -> velha.md: no such file"])
 
+    def test_protocol_relative_url_is_external(self):
+        self.repo.write("docs/README.md", """\
+            # Notas
+
+            Ver o [manual](//example.org/manual.md) e o [guia][g].
+
+            [g]: //example.org/guia.md
+            """)
+        code, out, _ = self.check("docs")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(dp.references(["[m](//example.org/m.md)"], "a.md"), [])
+
     def test_org_custom_id_is_the_only_target_of_a_hash_search(self):
         # The heading "Eventos" has the slug "eventos", but ::# looks up a
         # CUSTOM_ID, and only the first heading has one.

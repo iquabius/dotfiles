@@ -279,6 +279,11 @@ def split_anchor(target, org_style):
     return path, mark + query, "#" + frag if frag else ""
 
 
+def external(target):
+    """A URL with a scheme, or a protocol-relative one (//host/path): not a file here."""
+    return SCHEME.match(target) is not None or target.startswith("//")
+
+
 def written(token):
     """A code or verbatim token that names a path: has a slash or a known extension."""
     if not PATH_LIKE.match(token) or SCHEME.match(token):
@@ -293,7 +298,7 @@ def references(lines, path):
         out = []
         for m in HTML_REF.finditer(text):
             target = m.group(1)
-            if not SCHEME.match(target) and not target.startswith("//"):
+            if not external(target):
                 p, q, a = split_anchor(target, False)
                 out.append(Ref(line_at(text, m.start(), 1), "html-link", target, p, q, a))
         return out
@@ -319,7 +324,7 @@ def references(lines, path):
             for pat, kind in ((MD_LINK, "md-link"), (MD_REFDEF, "md-refdef")):
                 for m in pat.finditer(scan):
                     target = m.group(dest(m))
-                    if not SCHEME.match(target):
+                    if not external(target):
                         p, q, a = split_anchor(target, False)
                         out.append(Ref(line_at(scan, m.start(), start + 1), kind, target, p, q, a))
             scan = blank(blank(scan, MD_LINK), MD_REFDEF)
