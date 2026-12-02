@@ -247,7 +247,7 @@ base (`git show <base>:<caminho>` do documento e do que ele descreve).
   mensagens, também no ramo só de código, que vence um README por (b) e
   (c).
 - **Depois da condensação**: com a árvore igual à revisada, não roda de
-  novo; só as mensagens mudaram.
+  novo.
 
 Onde o repositório tiver um, o portão mecânico de links
 (`scripts/doc_links.py check` desta skill, ou o do repositório) roda

@@ -305,8 +305,7 @@ revisão completa: vá ao Passo 0, só com o necessário para a execução, e ao
 Passo 7. Quando o usuário pede que você escreva uma página (um README, uma
 página de entrada, um guia), o pedido é o sim para aquela página; mover ou
 renomear qualquer outra coisa ainda espera um sim. Leia antes o
-`references/reorganizacao.md`. As regras dele, cada uma aprendida com um
-defeito:
+`references/reorganizacao.md`. As regras dele:
 
 - **Um tipo de mudança por commit:** mover (só com a troca mecânica de
   caminhos e a nova quebra de linhas que ela força), retitular ou

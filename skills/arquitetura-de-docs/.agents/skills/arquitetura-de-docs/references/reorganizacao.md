@@ -1,10 +1,13 @@
 # Reorganização — executar a mudança que o autor aprovou
 
-Toda regra aqui foi aprendida com um defeito numa reorganização real
-(`caso-tcc.md`). O fio comum: a ferramenta que move o texto comete erros
-próprios, e a conferência que ela mesma faz passa com eles. Quem os acha
-é o que não confia nela: a leitura do diff e da abertura de cada arquivo
-gerado, e a comparação feita à parte, que prova o resultado.
+O `caso-tcc.md` documenta defeitos de uma reorganização real que deram
+origem a regras daqui. Nos defeitos dos scripts que moviam o texto (o
+título escrito duas vezes, os fragmentos repetidos, a linha de glossário
+juntada à de cima), a conferência que os próprios scripts faziam passou
+com os erros, e quem os achou foi a leitura do diff e da abertura das
+notas; a comparação feita à parte provou depois que a nova quebra de
+linhas conservou as palavras. Os links relativos que a troca de caminho
+quebrou, só uma revisão posterior os achou.
 
 Rode os scripts a partir da raiz do repositório. Os dois usam só a
 biblioteca padrão do Python; `SKILL`, abaixo, é o diretório desta skill.
@@ -136,8 +139,8 @@ fixa (72 ou 80), as linhas transbordam. Refaça a quebra de linhas só:
   continuação de um item de lista mantém o recuo.
 
 Depois prove com o modo `para`. Uma ferramenta de refazer a quebra de linhas
-que ignora estas regras (a maioria das ferramentas no estilo do `fmt`
-ignora) vai passar numa leitura e reprovar na conferência.
+que ignora estas regras (como o `fmt`) vai passar numa leitura e reprovar
+na conferência.
 
 ## A troca de caminho, nas duas formas
 

@@ -20,7 +20,7 @@ dele.
 | Leitura em voz alta | sim | sim | sim | sim |
 | Notação (DCs) | sim | sim | sim | sim |
 | Visual: hierarquia e tipografia | não | em parte (títulos, tabelas, código; sem controle do layout) | sim | sim |
-| Visual: navegação | não | só o navegador de arquivos e o README | sim | sumário lateral, sumário, números de página |
+| Visual: navegação | não | o navegador e a busca de arquivos, o README e, no GitHub, o menu de sumário | sim | sumário lateral, sumário, números de página |
 | Visual: estados | não | não | sim (busca sem resultados, 404, índice vazio) | impressão: quebras de página, linhas viúvas, tabelas partidas entre páginas |
 | Piso de acessibilidade (portão) | não | herdado da forja | sim | sim (PDF etiquetado, ordem de leitura) |
 
@@ -100,10 +100,11 @@ O que HTML e PDF mudam nas lentes de texto:
   e sua resolução no PDF distribuído; converta-os quando necessário. Um
   caminho apresentado só como texto pode exigir cópia ou busca manual;
   confira se o PDF oferece um link utilizável.
-- **Números gerados não fazem mal.** O sistema renumera os números de seção
-  e de página que a cadeia de ferramentas gera (o `\ref` do LaTeX, a
-  exportação do Org, um gerador de sites), o que pode remover esse custo
-  manual (`dimensoes-cognitivas.md`, armadilha "Notação ou sistema").
+- **Números gerados podem não fazer mal.** O sistema renumera os números
+  de seção e de página que a cadeia de ferramentas gera (o `\ref` e o
+  `\pageref` do LaTeX, a exportação do Org, um gerador de sites), o que
+  pode remover esse custo manual (`dimensoes-cognitivas.md`, armadilha
+  "Notação ou sistema").
   Números escritos à mão ainda exigem esse trabalho. No impresso, as
   referências por página muitas vezes são o que o leitor precisa.
 - **A navegação faz parte da orientação.** Quando a barra lateral

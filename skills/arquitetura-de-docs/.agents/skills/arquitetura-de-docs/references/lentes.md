@@ -114,11 +114,12 @@ autor, cada uma com um custo típico:
   primeiro nível por arquivo; as seções se agrupam por assunto, não por
   data. Uma sequência plana de vinte seções irmãs é `HIERARQUIA-PLANA`.
 - **Títulos numerados.** Números escritos à mão nos títulos ("3.2
-  Resultados") fazem de toda inserção uma renumeração e de toda referência
-  por número um futuro link quebrado (`LINK-POR-NUMERO`,
-  `DC-VISCOSIDADE`). Números que a cadeia de ferramentas gera na exportação
-  (LaTeX, exportação do Org, um gerador de sites) são outro caso: o sistema
-  renumera, o que pode remover esse custo manual.
+  Resultados") fazem de toda seção inserida no meio uma renumeração à
+  mão, que pode quebrar em silêncio as referências por número
+  (`LINK-POR-NUMERO`, `DC-VISCOSIDADE`). Números que a cadeia de
+  ferramentas gera na exportação (LaTeX, exportação do Org, um gerador de
+  sites) são outro caso: o sistema renumera, o que pode remover esse custo
+  manual.
 - **Datas.** Uma data que pertence a uma seção (quando foi lida, buscada,
   observada) vai na primeira frase dela, absoluta, não no título, para que o
   título continue sendo um assunto e as referências por título sobrevivam.

@@ -43,7 +43,7 @@ a faixa vem do portão.
 | ID | Definição | Sev |
 |---|---|---|
 | `ENTRADA-LISTA-ARQUIVOS` | a página de entrada lista arquivos em vez de responder às tarefas da persona (nenhum mapa por pergunta, assunto ou afirmação) | 2 |
-| `ORFA` | uma nota para a qual nenhuma outra página aponta nem a nomeia; só se chega a ela por `ls` | 2 |
+| `ORFA` | uma nota para a qual nenhuma outra página aponta nem a nomeia; só se chega a ela pela lista de arquivos ou por busca | 2 |
 | `NOME-FALSO` | um nome de arquivo ou título promete um conteúdo que o arquivo não guarda | 3 |
 | `NOMES-NAO-PARALELOS` | nomes irmãos montados em eixos diferentes (`tecnologias-web.md` ao lado de `kotlin-e-java-no-android.md`) | 1–2 |
 | `COLOCACAO-SEM-REGRA` | nenhum critério decide onde vai uma nota ou um trecho novo, ou o critério precisa que se pergunte a alguém | 2–3 |
