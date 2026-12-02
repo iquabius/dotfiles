@@ -35,7 +35,6 @@ HTML_REF = re.compile(r"\s(?:href|src)\s*=\s*[\"']([^\"']+)[\"']", re.I)
 # only the content is blanked, so <script src="..."> is still checked.
 HTML_CODE = re.compile(r"(<(pre|code|script|style|textarea)\b[^>]*>)(.*?)(</\2\s*>)|<!--.*?-->",
                        re.I | re.S)
-
 # In MD_LINK and MD_REFDEF the destination is group 1 when written in <...>
 # (it may hold spaces), else group 2.
 MD_LINK = re.compile(
@@ -188,8 +187,49 @@ def anchors(lines, kind):
             slug = github_slug(text)
             out.add(slug if not seen[slug] else f"{slug}-{seen[slug]}")
             seen[slug] += 1
-    for line in lines:
+    for line in outside_comments_and_fences(lines, kind):
         out.update(HTML_ID.findall(line))
+    return out
+
+
+def outside_comments_and_fences(lines, kind):
+    """The lines with HTML comments and (outside HTML) fenced code blanked.
+
+    One pass, so whichever opens first wins: a fence inside a comment opens
+    no block, and a <!-- inside a fence opens no comment. An id inside <pre>
+    or <code> is kept: it is an element the reader can land on.
+    """
+    out, fence, comment = [], None, False
+    for line in lines:
+        if fence is not None:
+            body = line.strip()
+            if fence == "org":
+                if END_ORG.match(line):
+                    fence = None
+            elif body and set(body) == {fence[0]} and len(body) >= len(fence):
+                fence = None
+            out.append("")
+            continue
+        if not comment and kind != "html":
+            m = FENCE_MD.match(line)
+            if m or BEGIN_ORG.match(line):
+                fence = m.group(1) if m else "org"
+                out.append("")
+                continue
+        kept, rest = "", line
+        while rest:
+            if comment:
+                end = rest.find("-->")
+                if end < 0:
+                    rest = ""
+                    break
+                rest, comment = rest[end + 3:], False
+            start = rest.find("<!--")
+            if start < 0:
+                kept, rest = kept + rest, ""
+            else:
+                kept, rest, comment = kept + rest[:start], rest[start + 4:], True
+        out.append(kept)
     return out
 
 

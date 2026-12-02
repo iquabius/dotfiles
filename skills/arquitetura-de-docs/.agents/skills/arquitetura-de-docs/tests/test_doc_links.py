@@ -41,6 +41,26 @@ class Slugs(unittest.TestCase):
         self.assertIn("topo", dp.anchors(['<a id="topo"></a>', "# A"], "md"))
         self.assertEqual(dp.anchors(['<h2 id="config">Configuração</h2>'], "html"), {"config"})
 
+    def test_id_in_a_comment_or_code_block_is_not_an_anchor(self):
+        md = ["# A", '<!-- <a id="ghost"></a> -->', "<!--", '<a id="ghost2"></a>', "-->",
+              "```", '<a id="ghost3"></a>', "```", '<a id="real"></a>']
+        self.assertEqual(dp.anchors(md, "md"), {"a", "real"})
+        html = ['<!-- <p id="ghost"> -->', '<h2 id="config">Configuração</h2>']
+        self.assertEqual(dp.anchors(html, "html"), {"config"})
+
+    def test_id_inside_pre_or_code_is_an_anchor(self):
+        html = ['<pre id="bloco"><code id="exemplo">x</code></pre>', '<code id="c">y</code>']
+        self.assertEqual(dp.anchors(html, "html"), {"bloco", "exemplo", "c"})
+
+    def test_a_comment_and_a_fence_hide_only_themselves(self):
+        # A fence inside a comment opens no block; a <!-- inside a fence
+        # opens no comment; an id is read within one line.
+        md = ["# A", "<!--", "```", "-->", '<a id="real"></a>']
+        self.assertEqual(dp.anchors(md, "md"), {"a", "real"})
+        md = ["# A", "```html", "<!-- abre", "```", '<a id="real"></a>', "<!-- fim -->"]
+        self.assertEqual(dp.anchors(md, "md"), {"a", "real"})
+        self.assertEqual(dp.anchors(["# A", "<x", 'id="fantasma"'], "md"), {"a"})
+
     def test_bare_path_anchor_at_a_sentence_end_and_before_a_suffix(self):
         refs = dp.references(["Ver docs/x.md#sec-1. E docs/y.md#sec-1.bak."], "a.md")
         self.assertEqual([(r.path, r.anchor) for r in refs], [("docs/x.md", "#sec-1")])
@@ -251,6 +271,24 @@ class Check(unittest.TestCase):
             'site/guia.html:3: html-link -> #config: no anchor "config"',
             "site/guia.html:4: html-link -> avancada.md: no such file",
             "site/guia.html:7: html-link -> sumiu.js: no such file"])
+
+    def test_anchor_defined_only_in_a_comment_is_reported(self):
+        self.repo.write("docs/README.md", """\
+            # Notas
+
+            <!-- <a id="ghost"></a> -->
+            Ver [a seção](#ghost).
+            """)
+        self.repo.write("site/index.html", """\
+            <h1>Guia</h1>
+            <!-- <p id="ghost"> -->
+            <a href="#ghost">a seção</a>
+            """)
+        code, out, _ = self.check("docs", "site")
+        self.assertEqual(code, 1)
+        self.assertEqual(section(out, "Broken links"), [
+            'docs/README.md:4: md-link -> #ghost: no anchor "ghost"',
+            'site/index.html:3: html-link -> #ghost: no anchor "ghost"'])
 
     def test_built_site_ignored_by_git_is_still_checked(self):
         self.repo.write(".gitignore", "_site/\n")
