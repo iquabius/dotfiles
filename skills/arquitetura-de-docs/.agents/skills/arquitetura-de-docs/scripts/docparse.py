@@ -355,10 +355,15 @@ def link_free(text, names=frozenset()):
 
     A bare file name counts as a link only when it is in NAMES (the notes
     being moved), so a changed word that merely ends in .md is still a change.
+    An external URL is kept: a move never changes it.
     """
+    def drop_target(m):
+        if external(m.group(dest(m))):
+            return m.group(0)
+        return m.group(0)[:m.start(dest(m)) - m.start()] + m.group(0)[m.end(dest(m)) - m.start():]
+
     for pat in (MD_LINK, MD_REFDEF):
-        text = pat.sub(lambda m: m.group(0)[:m.start(dest(m)) - m.start()]
-                       + m.group(0)[m.end(dest(m)) - m.start():], text)
+        text = pat.sub(drop_target, text)
     text = re.sub(r"\[\[file:[^\]]*\]", "[[file:]", text)
     text = CODE_SPAN.sub(lambda m: "`<path>`" if written(m.group(1)) else m.group(0), text)
     text = ORG_VERBATIM.sub(

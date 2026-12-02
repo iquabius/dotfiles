@@ -148,6 +148,19 @@ class Conserve(unittest.TestCase):
         code, out, _ = self.conserve("--ignore-links")
         self.assertEqual(code, 0, out)
 
+    def test_external_url_swapped_is_not_a_path_swap(self):
+        before = "Ver [m](https://a.example/m) e [n][r].\n\n[r]: //a.example/n\n"
+        self.repo.write("docs/a.md", before, dedent=False)
+        self.repo.commit()
+        self.move(before)
+        self.assertEqual(self.conserve("--ignore-links")[0], 0)
+        self.repo.write("docs/fontes-a.md", before.replace("a.example/m", "b.example/m"),
+                        dedent=False)
+        self.assertEqual(self.conserve("--ignore-links")[0], 1)
+        self.repo.write("docs/fontes-a.md", before.replace("a.example/n", "b.example/n"),
+                        dedent=False)
+        self.assertEqual(self.conserve("--ignore-links")[0], 1)
+
     def test_link_whose_text_is_its_target(self):
         self.repo.write("docs/a.md", "Ver [b.md](b.md).\n", dedent=False)
         self.repo.commit()

@@ -31,10 +31,14 @@ setext underline) keeps a mark, so joining it to the line before is
 caught. --allow and --allow-missing declare a unit only when every one of
 its lines matches.
 
---ignore-links replaces link targets and written paths with a placeholder
-before comparing, for the commit that moves notes and swaps their paths;
-run doc_links.py afterwards to prove the new targets resolve. Exit 1 on any
-finding. Standard library only.
+--ignore-links drops the targets of Markdown links and Org file: links
+and replaces written paths with a placeholder before comparing, for the
+commit that moves notes and swaps their paths. The target of a Markdown
+link that is an external URL (with a scheme, or starting with //) is
+kept: the swap is of relative and written paths, and an absolute URL to
+a moved note is declared with --allow. Run doc_links.py afterwards to
+prove the new targets resolve. Exit 1 on any finding. Standard library
+only.
 """
 import argparse
 import os
