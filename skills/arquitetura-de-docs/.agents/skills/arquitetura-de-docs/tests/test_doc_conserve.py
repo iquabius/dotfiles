@@ -148,6 +148,18 @@ class Conserve(unittest.TestCase):
         code, out, _ = self.conserve("--ignore-links")
         self.assertEqual(code, 0, out)
 
+    def test_table_row_split_by_a_reflow_is_caught_in_para_mode(self):
+        before = "# A\n\n| b | `docs/b.md` com uma descrição longa |\n| c | d |\n"
+        self.repo.write("docs/a.md", before, dedent=False)
+        self.repo.commit()
+        self.move("# A\n\n| b | `docs/outra/b.md`\ncom uma descrição longa |\n| c | d |\n")
+        code, out, _ = self.conserve("--unit", "para", "--ignore-links", "--allow-rewrap")
+        self.assertEqual(code, 1, out)
+        self.repo.write("docs/fontes-a.md", before.replace("docs/b.md", "docs/outra/b.md"),
+                        dedent=False)
+        code, out, _ = self.conserve("--unit", "para", "--ignore-links")
+        self.assertEqual(code, 0, out)
+
     def test_external_url_swapped_is_not_a_path_swap(self):
         before = "Ver [m](https://a.example/m) e [n][r].\n\n[r]: //a.example/n\n"
         self.repo.write("docs/a.md", before, dedent=False)

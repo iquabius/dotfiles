@@ -139,8 +139,11 @@ fixa (72 ou 80), as linhas transbordam. Refaça a quebra de linhas só:
   continuação de um item de lista mantém o recuo.
 
 Depois prove com o modo `para`. Uma ferramenta de refazer a quebra de linhas
-que ignora estas regras (como o `fmt`) vai passar numa leitura e reprovar
-na conferência.
+que ignora estas regras (como o `fmt`) pode passar numa leitura. A
+conferência reprova a linha com estrutura que ela juntou à de cima e a
+linha de tabela começada por `|` que ela partiu; a linha de tabela sem
+`|` no começo e a continuação de lista que perdeu o recuo, só a leitura
+do diff pega.
 
 ## A troca de caminho, nas duas formas
 

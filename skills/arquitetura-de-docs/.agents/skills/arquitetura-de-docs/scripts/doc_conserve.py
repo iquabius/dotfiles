@@ -28,8 +28,9 @@ and a lost, added, or joined word does not; each heading is a unit of its
 own, a code block is compared as it is, byte for byte, and a line that
 carries structure (list item, table row, a label such as "_Avoid_:", a
 setext underline) keeps a mark, so joining it to the line before is
-caught. --allow and --allow-missing declare a unit only when every one of
-its lines matches.
+caught; a table row that starts with "|" is marked at its end too, so
+splitting it is caught. --allow and --allow-missing declare a unit only
+when every one of its lines matches.
 
 --ignore-links drops the targets of Markdown links and Org file: links
 and replaces written paths with a placeholder before comparing, for the
@@ -55,6 +56,7 @@ import docparse as dp  # noqa: E402
 # Prefix of a code block's key, so it never equals a paragraph's; a code
 # block is compared byte for byte, so it can never count as rewrapped.
 CODE = "\x00code\x00"
+TABLE_ROW = re.compile(r"^\s*\|")
 
 
 def read_old(path, rev):
@@ -108,7 +110,10 @@ def units(name, text, mode, ignore_links, names=frozenset()):
         if kind == "code":
             full = key = CODE + raw
         else:
+            # A table row also marks its end: it is one line, so splitting
+            # it is caught as joining is.
             marked = "\n".join(("¶" if j and dp.STRUCTURAL.match(ln) else "") + ln
+                               + ("¶" if TABLE_ROW.match(ln) else "")
                                for j, ln in enumerate(chunk))
             full = " ".join(marked.split())
             key = " ".join(dp.link_free(marked, names).split()) if ignore_links else full
