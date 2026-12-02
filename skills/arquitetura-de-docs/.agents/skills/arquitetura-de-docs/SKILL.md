@@ -140,11 +140,15 @@ isto vira gosto sobre títulos.
    - notas sem referências recebidas, exceto páginas de entrada;
    - pastas com duas ou mais notas sem página de entrada reconhecida.
 
-   A análise reconhece links relativos e caminhos escritos; nomes soltos
-   contam quando identificam um arquivo na mesma pasta da nota. Ela lê
+   A análise reconhece links relativos e, fora do HTML, caminhos escritos
+   e nomes soltos de nota (`.md`, `.markdown`, `.org`, `.html`, `.htm`),
+   estes quando identificam um arquivo na mesma pasta da nota. Ela lê
    `.md`, `.markdown`, `.org`, `.html`, `.htm`, `.txt`, `.rst`, `.tex`,
-   `.bib` e `.adoc`, ignora referências em blocos de código e não verifica
-   URLs externas. Complete com busca textual nos demais formatos.
+   `.bib` e `.adoc`, ignora referências nos blocos delimitados (as cercas
+   de crases ou de tis e todo bloco `#+begin_` do Org, também o de
+   citação; não o bloco Markdown só recuado nem a cerca dentro de uma
+   citação) e não verifica URLs externas. Complete com busca textual nos
+   demais formatos.
    As contagens dele são `[Medido]` (graus no Passo 3). Leia você mesmo a
    página de entrada e a abertura de cada nota; o script acha links, não
    sentido.
