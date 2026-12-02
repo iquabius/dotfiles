@@ -343,8 +343,8 @@ defeito:
   mudança própria.
 - **Referências fora do alcance do ramo** (outro checkout, um diretório que
   o ramo não pode tocar) ganham uma lista exata de trocas (arquivo, texto
-  velho, texto novo) para quem é dono delas, conferida por grep depois do
-  merge.
+  velho, texto novo) para quem é dono delas, conferida por grep depois dos
+  dois merges.
 
 Escrever uma página nova usa as lentes como especificação (a anatomia da
 página de entrada está em `references/lentes.md`); depois revise o seu
