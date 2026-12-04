@@ -35,7 +35,7 @@ resto da raiz o Stow não liga.
 | `darkman` | `~/.config/darkman` e os scripts de transição em `~/.local/share/{light,dark}-mode.d` **(Linux)** |
 | `openwhispr` | `~/.config/autostart/openwhispr-fontconfig.desktop` e `~/.config/open-whispr/fonts.conf` **(Linux)** |
 | `bin` | `~/.local/bin/`: os comandos do repositório, listados no [`pacotes/bin/readme.md`](pacotes/bin/readme.md) |
-| `claude` | `~/.claude/settings.json`, que registra o `claude-revisao-guarda` e guarda o tema e os plugins que não dependem de projeto; **só na máquina sem a camada privada**, que liga o dela |
+| `claude` | `~/.claude/settings.json`, que registra o `claude-revisao-guarda` e os hooks `WorktreeCreate` e `WorktreeRemove` e guarda o tema e os plugins que não dependem de projeto; `~/.claude/hooks/worktree-sibling-dir.sh`, que cria as worktrees das sessões, as do checkout `~/code/howdy/fundmypiggy/fundmypiggy` na pasta irmã `fundmypiggy.worktrees/` e as dos outros repositórios em `.claude/worktrees/`, e copia o que o `.worktreeinclude` nomeia e o git ignora; e `~/.claude/hooks/worktree-remove.sh`, que, quando o Claude o chama, remove a worktree e o ramo que a criação abriu, se nenhuma outra worktree o usa; **só na máquina sem a camada privada**, que liga o dela |
 
 ### O resto da raiz
 
@@ -44,7 +44,7 @@ resto da raiz o Stow não liga.
 | `skills/` | a outra stow dir: um pacote por skill de agente, que o `skills-sync` liga (ver *Skills de agente* e o [`skills/readme.md`](skills/readme.md)) |
 | `profiles/` | os perfis de skills (`<perfil>.pkgs`), que o `skills-sync` lê |
 | `scripts/` | scripts do repositório que não vão para o `$HOME`, como o `testes-da-revisao`, que o `git revisao pronto` roda |
-| `tests/` | as suítes bats dos hooks `pre-commit` e `post-merge`, da configuração, dos `scripts/` e do `skills-sync`; o `make check` as roda junto das `*.test.bats` de `pacotes/bin/.local/bin/` |
+| `tests/` | as suítes bats dos hooks `pre-commit` e `post-merge`, dos hooks `WorktreeCreate` e `WorktreeRemove` do pacote `claude`, da configuração, dos `scripts/` e do `skills-sync`; o `make check` as roda junto das `*.test.bats` de `pacotes/bin/.local/bin/` |
 | `Makefile` | o `make check`: ShellCheck e shfmt nos scripts de shell da lista `SCRIPTS`, as suítes bats e as suítes `unittest` das skills |
 | `.githooks/` | os hooks deste repositório, ligados com `git config core.hooksPath .githooks` (ver *2. Clonar*) |
 | `.config/revisao` | os caminhos que pedem a revisão do ramo antes do `main`, e o teste que o `git revisao pronto` roda |
@@ -170,11 +170,13 @@ bin` (ver *3. Aplicar os symlinks*).
 
 ### O pacote `claude` é só da máquina sem a camada privada
 
-Sem `~/.claude`, o Stow faz dele um symlink para dentro deste repo, e o
-Claude Code passa a gravar histórico e projetos aqui dentro; por isso o `mkdir
--p ~/.claude` vem antes do `stow claude`. Na máquina com a camada privada, o
-`~/.claude/settings.json` vem do pacote dela, que registra também os guardas
-de lá, e o `claude` daqui fica sem ligar.
+Sem `~/.claude`, o Stow faz dele um symlink para dentro deste repo, e o Claude
+Code passa a gravar histórico e projetos aqui dentro; por isso o `mkdir -p
+~/.claude/hooks` vem antes do `stow claude`. O `hooks` entra no `mkdir` porque
+o hook de criação tenta gravar ali o último evento que recebeu: sem a pasta, o
+Stow a ligaria inteira, e o arquivo cairia aqui dentro. Na máquina com a
+camada privada, o `~/.claude/settings.json` vem do pacote dela, que registra
+também os guardas de lá, e o `claude` daqui fica sem ligar.
 
 ## Skills de agente
 
@@ -292,7 +294,7 @@ cd ~/.dotfiles && stow --no-folding vscode vscode-oss vscodium cursor
 mkdir -p -m 700 ~/.ssh && cd ~/.dotfiles && stow ssh
 mkdir -p ~/.local/bin && cd ~/.dotfiles && stow bin
 mkdir -p ~/.local/share && cd ~/.dotfiles && stow darkman   # (Linux)
-mkdir -p ~/.claude && cd ~/.dotfiles && stow claude   # só sem a camada privada
+mkdir -p ~/.claude/hooks && cd ~/.dotfiles && stow claude   # só sem a camada privada
 ```
 
 O `mkdir` vem antes do `stow ssh`, do `stow bin`, do `stow darkman` e do

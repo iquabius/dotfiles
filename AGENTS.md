@@ -101,12 +101,13 @@ reescrever é o passo 5, e nenhum commit `fixup!` chega ao `main`.
   nota local em `refs/notes/revisao` e não vai para o GitHub. O
   `pacotes/git/.gitconfig` que liga este hook e o `pacotes/claude/` que
   registra o guarda são caminhos revisados, mas o stow os liga à árvore
-  de trabalho do `~/.dotfiles`: a mudança vale assim que chega a esse
-  checkout, pela edição ou pelo merge. O ramo que apaga o
-  `[hook "revisao-push"]` faz então o push sem o pre-push, e só a
-  revisão do passo 3 o segura; o que tira o guarda do `settings.json`
-  (na máquina sem a camada privada) o desliga antes do push, que o
-  pre-push ainda confere.
+  de trabalho do `~/.dotfiles`: a mudança num arquivo já ligado vale
+  assim que chega a esse checkout, pela edição ou pelo merge (o arquivo
+  novo que precisa de link próprio, só depois do `stow`, como diz *Onde
+  a mudança vale*). O ramo que apaga o `[hook "revisao-push"]` faz
+  então o push sem o pre-push, e só a revisão do passo 3 o segura; o
+  que tira o guarda do `settings.json` (na máquina sem a camada
+  privada) o desliga antes do push, que o pre-push ainda confere.
 - **pre-commit** (`git-revisao`): recusa commit de agente no `main` que
   mexa no código. Concluir um merge passa. O git não o chama em
   `cherry-pick`, `revert` nem `am`, salvo no `cherry-pick --continue` e

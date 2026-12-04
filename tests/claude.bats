@@ -34,6 +34,18 @@ print("\n".join(cmds))' "$PACOTE" "$ferramenta"
 	[ -x "$BATS_TEST_DIRNAME/../pacotes/bin/.local/bin/claude-revisao-guarda" ]
 }
 
+@test "os hooks WorktreeCreate e WorktreeRemove apontam para os scripts do pacote" {
+	for par in WorktreeCreate:worktree-sibling-dir.sh WorktreeRemove:worktree-remove.sh; do
+		run python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+print("\n".join(h["command"] for m in d["hooks"][sys.argv[2]] for h in m["hooks"]))' "$PACOTE" "${par%%:*}"
+		[ "$status" -eq 0 ]
+		[ "$output" = "\$HOME/.claude/hooks/${par#*:}" ]
+		[ -x "$BATS_TEST_DIRNAME/../pacotes/claude/.claude/hooks/${par#*:}" ]
+	done
+}
+
 # SUITE: uma pasta do repositório de onde a suíte roda; os testes do $HOME
 # falso a trocam pela do repositório falso.
 SUITE=$BATS_TEST_DIRNAME

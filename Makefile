@@ -1,7 +1,9 @@
 # Verificações dos scripts de shell e das suítes das skills. `make` roda tudo.
 SCRIPTS := pacotes/bin/.local/bin/skills-sync scripts/testes-da-revisao \
            .githooks/pre-commit .githooks/post-merge pacotes/asdf/.bash_profile \
-           pacotes/asdf/.local/bin/node
+           pacotes/asdf/.local/bin/node \
+           pacotes/claude/.claude/hooks/worktree-sibling-dir.sh \
+           pacotes/claude/.claude/hooks/worktree-remove.sh
 
 .PHONY: check lint fmt test
 
