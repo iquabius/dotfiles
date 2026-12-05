@@ -13,6 +13,9 @@
 # num commit que passa pela revisão como todo hook.
 
 set -eu
+# Bytes, e não caracteres: no locale UTF-8, o tr e o awk do macOS saem
+# com erro no byte de um binário que não é UTF-8, e o commit para.
+export LC_ALL=C
 
 # Contas de sistema, que não são nome de pessoa.
 ALLOW='linuxbrew|runner|root'

@@ -235,6 +235,15 @@ setup() {
 	[ -z "$output" ]
 }
 
+# O tr e o awk do macOS saem com erro num byte que não é UTF-8 quando o
+# locale é UTF-8, como o de um editor que commita.
+@test "binário com byte que não é UTF-8 passa num locale UTF-8" {
+	printf '\377\0b\n' >bin.dat
+	git add bin.dat
+	LC_ALL=C.UTF-8 run "$SCRIPT"
+	[ "$status" -eq 0 ]
+}
+
 @test "recusa não manda ao terminal os bytes de controle da linha" {
 	printf '\033[31m %s/e\r\n' "$H" >cor.txt
 	git add cor.txt
