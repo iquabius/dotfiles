@@ -12,8 +12,11 @@
 STOWRC="${STOWRC:-$BATS_TEST_DIRNAME/../.stowrc}"
 
 setup() {
-	export HOME=$BATS_TEST_TMPDIR/casa
-	RAIZ=$BATS_TEST_TMPDIR/raiz
+	# O caminho físico, que o stow imprime: no macOS o $TMPDIR é um link
+	# para /private/var.
+	tmp=$(cd "$BATS_TEST_TMPDIR" && pwd -P)
+	export HOME=$tmp/casa
+	RAIZ=$tmp/raiz
 	mkdir -p "$HOME" "$RAIZ/pacotes/p"
 	cp "$STOWRC" "$RAIZ/.stowrc"
 	echo x >"$RAIZ/pacotes/p/.arq"
