@@ -100,10 +100,14 @@ muda() {
 	git add bin/n && git commit -qm n
 	git revisao excecao -m "base do teste"
 	git switch -qc tarefa
-	sed -i 's/^20$/vinte/' bin/n && git commit -qam "fim"
+	sed -i.bak 's/^20$/vinte/' bin/n
+	rm bin/n.bak
+	git commit -qam "fim"
 	git revisao pronto
 	git switch -q main
-	sed -i 's/^1$/um/' bin/n && git commit -qam "começo"
+	sed -i.bak 's/^1$/um/' bin/n
+	rm bin/n.bak
+	git commit -qam "começo"
 	git revisao pronto
 	git merge -q --no-ff tarefa -m "mescla a tarefa"
 	run git push origin main
@@ -446,7 +450,8 @@ teste() {
 	teste 'test ! -e bin/quebrado'
 	git switch -qc tarefa
 	muda bin/quebrado
-	sed -i '/^teste:/d' .config/revisao
+	sed -i.bak '/^teste:/d' .config/revisao
+	rm .config/revisao.bak
 	git commit -qam "tira o teste"
 	run git revisao pronto
 	[ "$status" -ne 0 ]

@@ -81,7 +81,8 @@ setup() {
 }
 
 @test "linha removida com home não conta" {
-	sed -i '/antigo/d' velho.txt
+	sed -i.bak '/antigo/d' velho.txt
+	rm velho.txt.bak
 	git add velho.txt
 	run "$SCRIPT"
 	[ "$status" -eq 0 ]
@@ -115,7 +116,8 @@ setup() {
 
 @test "linha movida para outro arquivo não conta" {
 	grep antigo velho.txt >outro.txt
-	sed -i '/antigo/d' velho.txt
+	sed -i.bak '/antigo/d' velho.txt
+	rm velho.txt.bak
 	git add velho.txt outro.txt
 	run "$SCRIPT"
 	[ "$status" -eq 0 ]
@@ -124,7 +126,8 @@ setup() {
 @test "linha movida e copiada conta a cópia" {
 	grep antigo velho.txt >outro.txt
 	grep antigo velho.txt >mais.txt
-	sed -i '/antigo/d' velho.txt
+	sed -i.bak '/antigo/d' velho.txt
+	rm velho.txt.bak
 	git add velho.txt outro.txt mais.txt
 	run "$SCRIPT"
 	[ "$status" -eq 1 ]
