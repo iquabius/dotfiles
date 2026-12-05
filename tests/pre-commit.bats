@@ -235,6 +235,19 @@ setup() {
 	[ -z "$output" ]
 }
 
+@test "binário com home não passa por movido de uma linha com ? no lugar do NUL" {
+	printf '?%s/b %%p?%%q fim\n' "$H" >texto.txt
+	git add texto.txt
+	git commit -qm texto
+	git rm -q texto.txt
+	printf '\0%s/b %%p?%%q fim\n' "$H" >'b%p?.dat'
+	git add 'b%p?.dat'
+	run "$SCRIPT"
+	[ "$status" -eq 1 ]
+	[[ $output == *'b%p?.dat'* ]] || false
+	[[ $output == *"?$H/b %p?%q fim"* ]]
+}
+
 # O tr e o awk do macOS saem com erro num byte que não é UTF-8 quando o
 # locale é UTF-8, como o de um editor que commita.
 @test "binário com byte que não é UTF-8 passa num locale UTF-8" {
@@ -242,6 +255,14 @@ setup() {
 	git add bin.dat
 	LC_ALL=C.UTF-8 run "$SCRIPT"
 	[ "$status" -eq 0 ]
+}
+
+@test "binário com byte que não é UTF-8 e home recusa num locale UTF-8" {
+	printf '\377\0%s/b\n' "$H" >bin.dat
+	git add bin.dat
+	LC_ALL=C.UTF-8 run "$SCRIPT"
+	[ "$status" -eq 1 ]
+	[[ $output == *bin.dat* ]]
 }
 
 @test "recusa não manda ao terminal os bytes de controle da linha" {

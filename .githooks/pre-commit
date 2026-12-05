@@ -13,8 +13,8 @@
 # num commit que passa pela revisão como todo hook.
 
 set -eu
-# Bytes, e não caracteres: no locale UTF-8, o tr e o awk do macOS saem
-# com erro no byte de um binário que não é UTF-8, e o commit para.
+# Bytes, e não caracteres: no locale UTF-8, o sed, o tr e o awk do macOS
+# saem com erro no byte de um binário que não é UTF-8, e o commit para.
 export LC_ALL=C
 
 # Contas de sistema, que não são nome de pessoa.
@@ -42,26 +42,37 @@ ALLOW='linuxbrew|runner|root'
 # --no-textconv lê o conteúdo cru, e não o que o driver do .gitattributes
 # faria dele. O diff vai para um arquivo, que o trap apaga também no Ctrl-C,
 # e não para uma variável: o $(...) descarta os bytes NUL do binário,
-# colando o que estava separado (o bash, quando é o sh, ainda avisa disso no
-# stderr). Pelo mesmo motivo, e para a recusa não mandar ao terminal os
-# bytes de controle de um binário, o tr troca na saída os caracteres de
-# controle do ASCII, fora o tab e a quebra de linha, por "?". O awk escreve
-# num segundo arquivo, que o tr lê depois: no fim de um pipe, o tr daria o
-# status do pipe, e a falha do awk passaria o commit. O symlink novo, também
-# o que entra no lugar de um arquivo, tem o alvo como linha "+", e conta. A
-# busca anda pela linha um caminho de home por vez, da esquerda: a conta do
-# ALLOW pula para a barra que a fecha, e a primeira conta fora dele marca a
-# linha, que recusa se não saiu de outro lugar do commit. Assim a outra
-# conta da mesma linha ainda conta, a do ALLOW não come o fim
-# de uma conta que vem antes (a conta home seguida de root), e as pontas em
-# volta dela não se colam num caminho que não estava lá.
-diff=$(mktemp)
-saida=$(mktemp)
-trap 'rm -f "$diff" "$saida"' EXIT
+# colando o que estava separado (o bash novo, quando é o sh, ainda avisa
+# disso no stderr; o 3.2 do /bin/sh do macOS, não). Para a recusa não mandar
+# ao terminal os bytes de controle de um binário, o tr troca na saída os
+# caracteres de controle do ASCII, fora o tab e a quebra de linha, por "?".
+# Antes do awk, outro tr troca o NUL do diff por "?": o awk do macOS termina
+# a linha no NUL, e o caminho de home depois dele passaria. Para esse "?"
+# não fazer da linha nova a mesma que saiu com um "?" no lugar do NUL, o sed
+# escapa antes o "%" e o "?" do diff (%p e %q), e o awk lê a linha escapada:
+# o par se confere por ela, e a busca acha nela o mesmo caminho, porque o
+# escape só troca um caractere que a conta não aceita ("%" ou "?") por "%" e
+# um "p" ou "q" logo depois dele. O escape se desfaz, com dois gsub, só no
+# nome do arquivo e na linha que recusa: o gsub do awk do macOS é lento numa
+# linha longa de muitos escapes, como a de um arquivo minificado. Cada passo
+# escreve num arquivo, que o próximo lê depois: no fim de um pipe, o último
+# daria o status do pipe, e a falha do anterior passaria o commit. O symlink
+# novo, também o que entra no lugar de um arquivo, tem o alvo como linha
+# "+", e conta. A busca anda pela linha um caminho de home por vez, da
+# esquerda: a conta do ALLOW pula para a barra que a fecha, e a primeira
+# conta fora dele marca a linha, que recusa se não saiu de outro lugar do
+# commit. Assim a outra conta da mesma linha ainda conta, a do ALLOW não
+# come o fim de uma conta que vem antes (a conta home seguida de root), e as
+# pontas em volta dela não se colam num caminho que não estava lá.
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+diff=$tmp/diff escapado=$tmp/escapado texto=$tmp/texto saida=$tmp/saida
 trap 'exit 1' HUP INT TERM
 git -c core.quotePath=false diff --cached -M -U0 --no-color --text \
     --no-ext-diff --no-textconv --submodule=short --src-prefix=a/ \
     --dst-prefix=b/ >"$diff"
+sed 's/%/%p/g; s/?/%q/g' <"$diff" >"$escapado"
+tr '\000' '?' <"$escapado" >"$texto"
 
 awk -v allow="$ALLOW" '
     function nome(s,    r, i, c) {
@@ -76,11 +87,15 @@ awk -v allow="$ALLOW" '
         }
         return r
     }
+    function desfaz(s) {
+        gsub(/%q/, "?", s); gsub(/%p/, "%", s)
+        return s
+    }
     BEGIN { ultimo = "\n" }
     /^diff --git / { cab = 1; f = ""; next }
-    cab && /^\+\+\+ b\// { f = substr($0, 7); sub(/\t$/, "", f); next }
+    cab && /^\+\+\+ b\// { f = desfaz(substr($0, 7)); sub(/\t$/, "", f); next }
     cab && /^\+\+\+ "b\// {
-        f = substr($0, 8); sub(/\t$/, "", f); sub(/"$/, "", f); f = nome(f)
+        f = substr($0, 8); sub(/\t$/, "", f); sub(/"$/, "", f); f = desfaz(nome(f))
         next
     }
     /^@@/ { cab = 0; next }
@@ -100,9 +115,9 @@ awk -v allow="$ALLOW" '
         for (i = 1; i <= n; i++) {
             if (saiu[lin[i]] > 0) { saiu[lin[i]]--; continue }
             if (arq[i] != ultimo) { print "  " arq[i]; ultimo = arq[i] }
-            print "      " lin[i]
+            print "      " desfaz(lin[i])
         }
-    }' "$diff" >"$saida"
+    }' "$texto" >"$saida"
 hits=$(tr '\000-\010\013-\037\177' '[?*]' <"$saida")
 
 if [ -n "$hits" ]; then
