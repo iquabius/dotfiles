@@ -260,9 +260,17 @@ local, uma quebra de linha que a edição força e uma renomeação que
 acompanha uma mudança no contrato da mesma função ficam com a mudança.
 Onde as regras do repositório pedem cada movimento num commit próprio,
 aponte qualquer mistura. (c) Um problema que um commit introduz e um
-commit posterior conserta. (d) Uma mensagem que descreve o diff em vez
-de explicar o porquê: sem enunciar o problema, sem a razão deste
-conserto, sem teste nomeado, sem a razão de as partes de um commit
+commit posterior conserta. O commit vermelho de propósito do TDD não é
+esse problema, nem precisa passar nos próprios testes: o commit que só
+acrescenta o teste que falha (com o esqueleto mínimo que o faz rodar,
+se houver), quando a mensagem dele declara o vermelho com a linha da
+falha de asserção copiada da saída da execução e o commit seguinte o
+deixa verde. Aponte o commit vermelho que não cumpre as três condições:
+o que traz também o código, o que não declara o vermelho com a saída ou
+a declara com uma falha de montagem (import, sintaxe, comando que não
+existe), e o que não tem o verde logo depois. (d) Uma mensagem que
+descreve o diff em vez de explicar o porquê: sem enunciar o problema,
+sem a razão deste conserto, sem teste nomeado, sem a razão de as partes de um commit
 mantido inteiro irem juntas. (e) Um banner de IA ou menção a ferramenta
 no assunto ou no corpo, a menos que as regras do repositório o peçam
 ali. A skill `mensagem-de-commit` põe o banner que um harness de agente
@@ -276,7 +284,9 @@ Quando a skill `mensagem-de-commit` estiver instalada, o caminho do
 com o remédio para (c) que vale para ele: num rascunho, o remédio é
 dobrar o commit posterior no que ele conserta, não manter os dois, e o
 achado o diz; num ramo em que outros se apoiam, o commit posterior fica,
-e o próximo commit que tocar o assunto nomeia o que ele conserta.
+e o próximo commit que tocar o assunto nomeia o que ele conserta. O par
+do commit vermelho de propósito e do verde seguinte não é achado de (c)
+e não se dobra.
 
 **Fatos.** Só quando o intervalo tem commits e as skills
 `checagem-de-fatos` e `mensagem-de-commit` estão instaladas; quando não
@@ -443,6 +453,13 @@ pedir:
   da árvore que ela agora descreve (a skill `mensagem-de-commit`): as
   rodadas da revisão, os achados que elas responderam e os shas da série
   rascunho não fazem parte da história.
+- O commit vermelho de propósito (a exceção de (c) na História) e o
+  verde seguinte atravessam a condensação como par: o rebase não os
+  funde num commit só, não põe outro commit entre os dois e não deixa o
+  vermelho sem o verde logo depois. O conserto do teste entra no commit
+  do teste, e o do código, no do código. Se o teste mudou, rode-o de
+  novo no commit do teste e troque a linha da falha na mensagem pela
+  saída nova.
 - Confira que o ramo condensado termina na mesma árvore que a ponta
   revisada: `git diff "$revisada" HEAD` tem de sair vazio.
   Rode de novo a autoconferência da `mensagem-de-commit` sobre cada
