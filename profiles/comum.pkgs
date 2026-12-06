@@ -13,6 +13,10 @@ caveman-distillate
 # dele, em cartuchos-de-fatos/.
 checagem-de-fatos
 
+# O laço de operação de quem muda código, que aponta para as três acima nas
+# etapas de revisão e de commit; o cartucho mora em cada repositório.
+laco-de-operacao
+
 # A revisão de tela, fluxo e texto de produto, ao lado da revisao-rigorosa
 # (código), e a decisão entre opções com nome, que lê a persona do
 # personas.md da revisao-de-usabilidade.
