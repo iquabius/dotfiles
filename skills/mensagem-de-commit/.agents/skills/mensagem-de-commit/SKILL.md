@@ -75,9 +75,10 @@ A forma se decide nesta ordem, e vale a primeira que se aplicar:
    arquivos é um. A exceção é o commit vermelho de propósito do TDD: o
    commit que só acrescenta o teste que falha (com o esqueleto mínimo que
    o faz rodar, se houver), quando a mensagem dele declara o vermelho com
-   a linha da falha de asserção copiada da saída da execução (cada sha
-   dela trocado por `<sha>`, e a mensagem dizendo que trocou) e o commit
-   seguinte o deixa verde. Quando ele cabe está na skill
+   a linha da falha de asserção copiada da saída da execução (cada sha e
+   cada caminho que um hook recusaria trocados por uma marca numerada,
+   um número por valor distinto, como `<sha1>`, `<sha2>` e `<caminho1>`,
+   e a mensagem dizendo que trocou) e o commit seguinte o deixa verde. Quando ele cabe está na skill
    `laco-de-operacao`, e como a revisão o confere, no item (c) da
    História da `revisao-rigorosa`. Se as partes são de uma mesma
    reestruturação e um commit intermediário precisaria de código que não
