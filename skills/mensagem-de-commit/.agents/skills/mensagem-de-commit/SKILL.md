@@ -155,6 +155,8 @@ segurança, uma migração de dados e um revert sempre levam corpo.
   Poupa uma ida e volta de revisão.
 - **Diga como testou.** "Ran the tests" é fraco. Nomear o teste que falha
   no commit pai e passa neste é uma afirmação que o revisor pode conferir.
+  No laço da skill `laco-de-operacao`, esta skill é a etapa 7,
+  "Commitar", e o laço diz como o teste que falha chega à mensagem.
 - **Commit preparatório diz que é.** O commit que move ou renomeia sem
   mudar comportamento termina o corpo com "No functional change." A frase
   é uma promessa que o revisor vai conferir.

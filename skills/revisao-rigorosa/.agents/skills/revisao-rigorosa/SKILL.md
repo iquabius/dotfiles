@@ -115,6 +115,10 @@ permite com log de comandos só vale quando esse log existe.
 Se o pedido for ambíguo ("dá uma olhada nisto"), pergunte qual dos dois o
 usuário quer.
 
+No laço de quem muda código (skill `laco-de-operacao`), a revisão de
+código é a etapa 6, "Revisar", e a condensação do passo 7 entra na
+etapa 8, "Mesclar".
+
 ## Processo da revisão de código
 
 ### 1. Fixe o ponto de partida
