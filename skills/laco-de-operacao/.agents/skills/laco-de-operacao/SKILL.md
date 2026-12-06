@@ -143,6 +143,11 @@ esperado e o obtido.
   copiada da saída, e o resumo da execução verde neste commit. A linha
   copiada passa pela autoconferência da `checagem-de-fatos` como
   qualquer outro fato da mensagem.
+- **O sha na linha da falha vai marcado.** Quando a linha copiada traz
+  um sha, como nos testes que leem o git, cada sha dela vira `<sha>`, e
+  a mensagem diz que trocou. O sha é de um repositório que o teste cria
+  e apaga, e não existe na história: um hook que confere os shas da
+  mensagem a recusaria. O resto da linha fica como a saída o deu.
 
 ### As três forças
 

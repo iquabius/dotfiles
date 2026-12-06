@@ -268,7 +268,8 @@ commit posterior conserta. O commit vermelho de propósito do TDD não é
 esse problema, nem precisa passar nos próprios testes: o commit que só
 acrescenta o teste que falha (com o esqueleto mínimo que o faz rodar,
 se houver), quando a mensagem dele declara o vermelho com a linha da
-falha de asserção copiada da saída da execução e o commit seguinte o
+falha de asserção copiada da saída da execução (cada sha dela trocado
+por `<sha>`, e a mensagem dizendo que trocou) e o commit seguinte o
 deixa verde. Aponte o commit vermelho que não cumpre as três condições:
 o que traz também o código, o que não declara o vermelho com a saída ou
 a declara com uma falha de montagem (import, sintaxe, comando que não
@@ -463,7 +464,7 @@ pedir:
   vermelho sem o verde logo depois. O conserto do teste entra no commit
   do teste, e o do código, no do código. Se o teste mudou, rode-o de
   novo no commit do teste e troque a linha da falha na mensagem pela
-  saída nova.
+  saída nova, com o sha marcado como em (c).
 - Confira que o ramo condensado termina na mesma árvore que a ponta
   revisada: `git diff "$revisada" HEAD` tem de sair vazio.
   Rode de novo a autoconferência da `mensagem-de-commit` sobre cada
