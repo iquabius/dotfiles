@@ -72,10 +72,16 @@ A forma se decide nesta ordem, e vale a primeira que se aplicar:
    cada commit seja o pai mais linhas do diff final e passe nos próprios
    testes: uma correção de bug, uma limpeza, uma mudança de API e um novo
    chamador dessa API são quatro commits; uma mudança espalhada por muitos
-   arquivos é um. Se as partes são de uma mesma reestruturação e um commit
-   intermediário precisaria de código que não está nem no pai nem na
-   mudança terminada, elas ficam num commit só, e o corpo diz por que vão
-   juntas. Em texto, a unidade é a decisão do autor: a citação nova, o
+   arquivos é um. A exceção é o commit vermelho de propósito do TDD: o
+   commit que só acrescenta o teste que falha (com o esqueleto mínimo que
+   o faz rodar, se houver), quando a mensagem dele declara o vermelho com
+   a linha da falha de asserção copiada da saída da execução e o commit
+   seguinte o deixa verde. Quando ele cabe está na skill
+   `laco-de-operacao`, e como a revisão o confere, no item (c) da
+   História da `revisao-rigorosa`. Se as partes são de uma mesma
+   reestruturação e um commit intermediário precisaria de código que não
+   está nem no pai nem na mudança terminada, elas ficam num commit só, e
+   o corpo diz por que vão juntas. Em texto, a unidade é a decisão do autor: a citação nova, o
    corte de um parágrafo e a troca de um termo são três commits, e a
    reescrita de uma subseção é um. A carona (um termo, uma página, um
    ano, aspas) vai num commit próprio. Se a mensagem precisa de uma lista
