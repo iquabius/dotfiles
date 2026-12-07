@@ -99,9 +99,13 @@ A forma se decide nesta ordem, e vale a primeira que se aplicar:
    opções do diff que enxergam além do movimento (`-w`, `--color-moved`,
    `--word-diff`), o leitor tem de ler as linhas mecânicas para achar a
    mudança. Assim ninguém precisa achar a correção de uma linha dentro de
-   uma reformatação de trezentas. Uma reformatação ampla feita por uma
-   ferramenta vai sempre sozinha, para que um arquivo de blame-ignore a
-   pule sem pular lógica junto. Uma renomeação local, uma quebra de linha
+   uma reformatação de trezentas. A reformatação feita por uma ferramenta
+   segue a mesma régua: vai sozinha quando muda tantos arquivos que o diff
+   não deixa ver a outra mudança, e a que muda poucos pode ir no commit da
+   mudança que a pede (a configuração nova do formatador, por exemplo),
+   porque o commit à parte só serve para deixar ver a mudança. Só o commit
+   que só reformata entra num arquivo de blame-ignore, que pularia também
+   as linhas da outra mudança. Uma renomeação local, uma quebra de linha
    que a edição força e a renomeação que segue uma mudança no contrato da
    mesma função ficam com a mudança: o nome antigo descreve o contrato
    antigo. Siga a regra do repositório quando ela pedir cada movimento num

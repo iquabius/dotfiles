@@ -257,10 +257,13 @@ itens de partes diferentes, de "na mesma passada" ou de um assunto com
 dois objetos. (b) Movimentação, renomeação ou reformatação que
 esconde a lógica: mesmo com as opções do diff que olham através dela
 (`-w`, `--color-moved`, `--word-diff`), o leitor tem de ler as linhas
-mecânicas para achar a mudança; ou uma reformatação ampla feita por uma
-ferramenta fica no mesmo commit que a lógica, e um arquivo de
-blame-ignore não consegue pulá-la sem pular a lógica. Uma renomeação
-local, uma quebra de linha que a edição força e uma renomeação que
+mecânicas para achar a mudança. A reformatação feita por uma ferramenta
+segue a mesma régua: aponte a que muda tantos arquivos que o diff não
+deixa ver a outra mudança, e não a que muda poucos no commit da mudança
+que a pede, porque o commit à parte só serve para deixar ver a mudança;
+aponte também o commit que mistura reformatação e outra mudança e está
+num arquivo de blame-ignore, que pularia as linhas dessa mudança. Uma
+renomeação local, uma quebra de linha que a edição força e uma renomeação que
 acompanha uma mudança no contrato da mesma função ficam com a mudança.
 Onde as regras do repositório pedem cada movimento num commit próprio,
 aponte qualquer mistura. (c) Um problema que um commit introduz e um
