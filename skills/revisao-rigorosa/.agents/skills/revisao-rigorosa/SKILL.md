@@ -266,8 +266,10 @@ Onde as regras do repositório pedem cada movimento num commit próprio,
 aponte qualquer mistura. (c) Um problema que um commit introduz e um
 commit posterior conserta. O commit vermelho de propósito do TDD não é
 esse problema, nem precisa passar nos próprios testes: o commit que só
-acrescenta o teste que falha (com o esqueleto mínimo que o faz rodar,
-se houver), quando a mensagem dele declara o vermelho com a linha da
+muda os testes, que acrescenta o teste que falha (com o esqueleto
+mínimo que o faz rodar, se houver) e muda as expectativas dos testes
+que já cobriam o comportamento, que falham com ele, quando a mensagem
+dele declara o vermelho com a linha da
 falha de asserção copiada da saída da execução (cada sha e cada
 caminho que um hook recusaria trocados por uma marca numerada, um
 número por valor distinto, como `<sha1>`, `<sha2>` e `<caminho1>`, e a

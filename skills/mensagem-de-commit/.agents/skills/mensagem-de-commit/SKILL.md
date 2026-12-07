@@ -73,9 +73,11 @@ A forma se decide nesta ordem, e vale a primeira que se aplicar:
    testes: uma correção de bug, uma limpeza, uma mudança de API e um novo
    chamador dessa API são quatro commits; uma mudança espalhada por muitos
    arquivos é um. A exceção é o commit vermelho de propósito do TDD: o
-   commit que só acrescenta o teste que falha (com o esqueleto mínimo que
-   o faz rodar, se houver), quando a mensagem dele declara o vermelho com
-   a linha da falha de asserção copiada da saída da execução (cada sha e
+   commit que só muda os testes: acrescenta o teste que falha (com o
+   esqueleto mínimo que o faz rodar, se houver) e muda as expectativas
+   dos testes que já cobriam o comportamento, que falham com ele, em vez
+   de deixá-las para o commit do código; quando a mensagem dele declara
+   o vermelho com a linha da falha de asserção copiada da saída da execução (cada sha e
    cada caminho que um hook recusaria trocados por uma marca numerada,
    um número por valor distinto, como `<sha1>`, `<sha2>` e `<caminho1>`,
    e a mensagem dizendo que trocou) e o commit seguinte o deixa verde. Quando ele cabe está na skill
