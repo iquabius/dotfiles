@@ -72,10 +72,20 @@ A forma se decide nesta ordem, e vale a primeira que se aplicar:
    cada commit seja o pai mais linhas do diff final e passe nos próprios
    testes: uma correção de bug, uma limpeza, uma mudança de API e um novo
    chamador dessa API são quatro commits; uma mudança espalhada por muitos
-   arquivos é um. Se as partes são de uma mesma reestruturação e um commit
-   intermediário precisaria de código que não está nem no pai nem na
-   mudança terminada, elas ficam num commit só, e o corpo diz por que vão
-   juntas. Em texto, a unidade é a decisão do autor: a citação nova, o
+   arquivos é um. A exceção é o commit vermelho de propósito do TDD: o
+   commit que só muda os testes: acrescenta o teste que falha (com o
+   esqueleto mínimo que o faz rodar, se houver) e muda as expectativas
+   dos testes que já cobriam o comportamento, que falham com ele, em vez
+   de deixá-las para o commit do código; quando a mensagem dele declara
+   o vermelho com a linha da falha de asserção copiada da saída da execução (cada sha e
+   cada caminho que um hook recusaria trocados por uma marca numerada,
+   um número por valor distinto, como `<sha1>`, `<sha2>` e `<caminho1>`,
+   e a mensagem dizendo que trocou) e o commit seguinte o deixa verde. Quando ele cabe está na skill
+   `laco-de-operacao`, e como a revisão o confere, no item (c) da
+   História da `revisao-rigorosa`. Se as partes são de uma mesma
+   reestruturação e um commit intermediário precisaria de código que não
+   está nem no pai nem na mudança terminada, elas ficam num commit só, e
+   o corpo diz por que vão juntas. Em texto, a unidade é a decisão do autor: a citação nova, o
    corte de um parágrafo e a troca de um termo são três commits, e a
    reescrita de uma subseção é um. A carona (um termo, uma página, um
    ano, aspas) vai num commit próprio. Se a mensagem precisa de uma lista
@@ -89,9 +99,13 @@ A forma se decide nesta ordem, e vale a primeira que se aplicar:
    opções do diff que enxergam além do movimento (`-w`, `--color-moved`,
    `--word-diff`), o leitor tem de ler as linhas mecânicas para achar a
    mudança. Assim ninguém precisa achar a correção de uma linha dentro de
-   uma reformatação de trezentas. Uma reformatação ampla feita por uma
-   ferramenta vai sempre sozinha, para que um arquivo de blame-ignore a
-   pule sem pular lógica junto. Uma renomeação local, uma quebra de linha
+   uma reformatação de trezentas. A reformatação feita por uma ferramenta
+   segue a mesma régua: vai sozinha quando muda tantos arquivos que o diff
+   não deixa ver a outra mudança, e a que muda poucos pode ir no commit da
+   mudança que a pede (a configuração nova do formatador, por exemplo),
+   porque o commit à parte só serve para deixar ver a mudança. Só o commit
+   que só reformata entra num arquivo de blame-ignore, que pularia também
+   as linhas da outra mudança. Uma renomeação local, uma quebra de linha
    que a edição força e a renomeação que segue uma mudança no contrato da
    mesma função ficam com a mudança: o nome antigo descreve o contrato
    antigo. Siga a regra do repositório quando ela pedir cada movimento num
@@ -155,6 +169,8 @@ segurança, uma migração de dados e um revert sempre levam corpo.
   Poupa uma ida e volta de revisão.
 - **Diga como testou.** "Ran the tests" é fraco. Nomear o teste que falha
   no commit pai e passa neste é uma afirmação que o revisor pode conferir.
+  No laço da skill `laco-de-operacao`, esta skill é a etapa 7,
+  "Commitar", e o laço diz como o teste que falha chega à mensagem.
 - **Commit preparatório diz que é.** O commit que move ou renomeia sem
   mudar comportamento termina o corpo com "No functional change." A frase
   é uma promessa que o revisor vai conferir.

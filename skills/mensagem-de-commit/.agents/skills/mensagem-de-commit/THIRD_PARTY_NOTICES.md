@@ -21,10 +21,10 @@ repositório em que a skill trabalha. Ela também inverte a regra do
 review-ready de nunca mencionar a ferramenta: por padrão, a mensagem
 termina com o trailer de atribuição do agente de IA. E afrouxa a divisão:
 partes que dividem uma mesma reestruturação ficam num commit só quando o
-corpo diz por quê, e o movimento vai num commit próprio só quando
-esconderia a mudança ou é uma reformatação ampla feita por uma
-ferramenta, a menos que o repositório em que a skill trabalha peça cada
-movimento à parte.
+corpo diz por quê, e o movimento, também a reformatação feita por uma
+ferramenta, vai num commit próprio só quando esconderia a mudança, a
+menos que o repositório em que a skill trabalha peça cada movimento à
+parte.
 
 ## Licença do material adaptado
 

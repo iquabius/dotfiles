@@ -664,6 +664,9 @@ formulário), como manda o pedido ao subagente.
   e de novo depois que o ramo é condensado, quando as mensagens são
   reescritas a partir da árvore. No mesmo eixo, lança o par do cartucho
   de documentação, sobre o que o ramo toca ou torna falso.
+- **laco-de-operacao** põe esta checagem na etapa 7, "Commitar": a
+  autoconferência do cartucho de mensagem de commit confere a linha do
+  vermelho e a frase da sabotagem como qualquer outro fato da mensagem.
 - **Uma oficina de texto adversarial** é o motor de crítica de
   qualidade; uma lente de evidência no painel dela é esta checagem, e a
   conferência byte a byte dos cartões, as lentes presas às ferramentas e
