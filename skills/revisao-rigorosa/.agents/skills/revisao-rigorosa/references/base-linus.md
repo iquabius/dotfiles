@@ -93,7 +93,10 @@ para o elo em vez de um ponteiro para o nó.
 ## Mudanças cirúrgicas
 
 - **"Isto reformata linhas em que você não mudou mais nada."** Desfaça, ou
-  mova a reformatação para um commit próprio.
+  mova a reformatação para um commit próprio. A reformatação que a
+  mudança pede, como a de uma configuração nova do formatador, fica no
+  commit dela quando muda poucos arquivos e o diff ainda deixa ver a
+  outra mudança.
 - **"Você renomeou coisas e mudou lógica no mesmo commit."** Primeiro a
   renomeação, depois a lógica. Uma renomeação local e uma que acompanha
   uma mudança no contrato da mesma função ficam com a mudança.
