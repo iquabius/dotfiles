@@ -23,6 +23,12 @@ laco-de-operacao
 revisao-de-usabilidade
 matriz-de-decisao
 
+# A oficina adversarial de um texto que já existe, para onde a
+# revisao-de-usabilidade manda o texto longo ou disputado e cujos cartões
+# a matriz-de-decisao consome; o cartucho de texto de produto mora no
+# references/texto.md da revisao-de-usabilidade.
+banca
+
 # Documentação: escrever, revisar e reorganizar notas e páginas de entrada
 # com as lentes da revisao-de-usabilidade e as Dimensões Cognitivas. Guarda
 # o cartucho de documentação que a revisao-rigorosa e a checagem-de-fatos
