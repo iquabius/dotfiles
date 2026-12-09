@@ -1,0 +1,58 @@
+# Procedimento de extração
+
+Aplique um achado aceito por vez. Não junte mudanças sem relação numa
+reescrita só.
+
+## Uma linha mais um documento
+
+1. Escreva `docs/<assunto>.md` com o procedimento extraído: comandos,
+   tabelas, instalação, casos de borda. A justificativa da estrutura do
+   arquivo raiz não vai aí; vai para o documento de convenções.
+2. Troque o bloco extraído por uma ou duas frases:
+   - a regra que vale sempre, plana, com o "nunca" quando um agente
+     erraria isso numa execução avulsa;
+   - o link para o documento novo;
+   - a dica de carregamento, que diz quando vale trazer o documento para
+     o contexto (opções, instalação, revisão de código que chama muitas
+     ferramentas de linha de comando). A dica nunca é o único lugar onde
+     a regra existe.
+3. Tire as marcas d'água em HTML e os comentários "não altere". O texto
+   passa a ser do projeto de destino.
+4. Conserte as referências `§` se um título mudou de lugar ou de nome.
+   Cada referência `§` dos limites ainda tem de apontar para um título
+   do mesmo arquivo.
+5. Conte as linhas de novo.
+
+## Movimento lateral
+
+Quando o achado é de arquivamento errado, não crie documento. Mova o
+parágrafo para a seção do assunto dele; se ela não existe, crie um título
+curto. Atualize o ponteiro `§` nos limites.
+
+## Documento de convenções
+
+Se o repositório não tem um documento de convenções do arquivo raiz
+(`docs/agents-md-conventions.md` ou o equivalente) e esta é a primeira
+extração estrutural, crie-o a partir do
+[modelo-de-convencoes.md](modelo-de-convencoes.md) e escreva na última
+seção dele, a da justificativa por sessão, um parágrafo sobre por que
+esta extração aconteceu.
+
+Acrescente ao fim do arquivo raiz uma seção como esta:
+
+```markdown
+## Quando carregar documentos de fora
+
+Não carregue o [docs/agents-md-conventions.md](docs/agents-md-conventions.md)
+sem necessidade. **Load when:** o usuário perguntar pela estrutura deste
+arquivo, por que os limites ou as seções estão organizados assim ou pelas
+convenções dele.
+```
+
+Não linke esse documento a partir dos limites.
+
+## Depois da edição
+
+Mostre ao usuário a contagem de linhas antes e depois, o caminho do
+documento novo e a frase que ficou no arquivo raiz. Se ele aceitou um
+segundo achado, comece-o só depois de este estar no lugar.

@@ -35,6 +35,11 @@ banca
 # leem, em cartuchos-de-fatos/documentacao.md.
 arquitetura-de-docs
 
+# O arquivo de instruções para agentes da raiz (AGENTS.md, CLAUDE.md)
+# como tabela de despacho: auditar e extrair para docs/ com dica de
+# carregamento.
+auditoria-do-agents-md
+
 # Mapa de tickets de decisão para trabalho maior que uma sessão
 # (mattpocock/skills, MIT), com as skills que a wayfinder chama. A
 # setup-matt-pocock-skills escreve o doc do rastreador de cada repositório,
