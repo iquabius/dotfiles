@@ -276,18 +276,19 @@ mensagem ainda tem de explicar a mudança sozinha.
    explicitamente.**
 2. Ponha no stage só o que pertence a este commit. Nunca ponha segredos
    no stage (arquivos `.env`, credenciais, chaves privadas).
-3. Faça o commit com um heredoc, para que a mensagem de várias linhas
-   chegue intacta:
+3. Grave a mensagem num arquivo, com a ferramenta de escrita, fora da
+   árvore que o commit leva (o diretório temporário da sessão, ou uma
+   pasta que o git do repositório ignora), e faça o commit com ele:
 
    ```bash
-   git commit -F - <<'EOF'
-   <subject>
-
-   <body>
-
-   <trailers>
-   EOF
+   git commit -F <arquivo>
    ```
+
+   O git lê do arquivo a mensagem de várias linhas, e o comando fica
+   curto para quem o aprova ler: um heredoc põe a mensagem inteira dentro
+   do comando, e o Claude Code, numa sessão presa a uma worktree pelo
+   `EnterWorktree`, recusa o comando git com heredoc. Apague o arquivo
+   depois do commit.
 
 4. Se um hook falhar, conserte a causa e faça o commit de novo. Nunca pule
    hooks (`--no-verify`) nem mude a configuração do git. Nunca faça amend,
