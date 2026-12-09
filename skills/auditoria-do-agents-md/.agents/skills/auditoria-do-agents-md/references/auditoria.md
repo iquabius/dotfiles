@@ -2,7 +2,8 @@
 
 Leia o arquivo raiz uma vez. Confira cada item. Relate só os itens que
 falham, nesta ordem. Cite o título da seção e o intervalo de linhas. Não
-proponha a reescrita junto com o achado: nomeie o destino e pare.
+proponha a reescrita junto com o achado: nomeie o destino e a frase
+que fica, e pare.
 
 ## 1. Tamanho
 
