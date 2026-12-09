@@ -59,10 +59,40 @@ CODE = "\x00code\x00"
 TABLE_ROW = re.compile(r"^\s*\|")
 
 
-def read_old(path, rev):
+def repo_root():
+    """The repository root, resolved; read as bytes, so a name that ends in
+    a space keeps it."""
+    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True)
+    if r.returncode:
+        sys.exit(f"doc_conserve: {r.stderr.decode().strip()}")
+    top = r.stdout[:-1] if r.stdout.endswith(b"\n") else r.stdout
+    return os.path.realpath(os.fsdecode(top))
+
+
+def in_repo(path, root):
+    """PATH from the repository root, with the folders inside it as written.
+
+    The first folder of the path as given, from the top, that resolves to
+    the root is the root: an absolute path through a symlinked folder (the
+    macOS $TMPDIR, under /var, a link to /private/var) still gets there,
+    and a folder of the repository that is now a link to where it moved
+    (the root included) keeps the name git knows at REV, which resolving
+    the whole path would swap. None when no folder is the root.
+    """
+    parts = Path(os.path.abspath(path)).parts
+    for i in range(1, len(parts)):
+        if os.path.realpath(os.path.join(*parts[:i])) == root:
+            return "/".join(parts[i:])
+    return None
+
+
+def read_old(path, rev, root):
     if rev == "-":
         return Path(path).read_text(encoding="utf-8")
-    spec = f"{rev}:./{os.path.relpath(path)}"
+    rel = in_repo(path, root)
+    if rel is None:
+        sys.exit(f"doc_conserve: cannot read {path}: outside the repository")
+    spec = f"{rev}:{rel}"
     try:
         return subprocess.run(["git", "show", spec], capture_output=True,
                               check=True).stdout.decode("utf-8")
@@ -160,7 +190,8 @@ def main(argv=None):
     ap.add_argument("--no-hygiene", action="store_true")
     args = ap.parse_args(argv)
 
-    old_text = {p: read_old(p, args.rev) for p in args.old}
+    root = repo_root() if args.rev != "-" else None
+    old_text = {p: read_old(p, args.rev, root) for p in args.old}
     new_text = {p: Path(p).read_text(encoding="utf-8") for p in args.new}
     # The file names a bare-name reference may swap: the notes on both sides.
     names = {Path(p).name for p in args.old + args.new}

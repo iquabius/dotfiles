@@ -7,8 +7,10 @@ bats_require_minimum_version 1.5.0
 
 SCRIPT="${CONDENSAR_TRANSCRICAO_SCRIPT:-$BATS_TEST_DIRNAME/condensar-transcricao}"
 
+# O -P põe no $PWD o caminho físico, que o script imprime: no macOS o
+# $TMPDIR é um link para /private/var.
 setup() {
-	cd "$BATS_TEST_TMPDIR"
+	cd -P "$BATS_TEST_TMPDIR"
 }
 
 @test "linha original, timestamp, papel, string, lista e blocos vazios" {

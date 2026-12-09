@@ -248,6 +248,56 @@ class Conserve(unittest.TestCase):
                                      "--new", "docs/fontes-a.md")
         self.assertEqual(code, 0, out)
 
+    def test_old_files_by_a_path_through_a_symlink(self):
+        # The macOS $TMPDIR is one: /var is a link to /private/var.
+        self.move(NOTE)
+        link = self.repo.root.parent / "elo"
+        link.symlink_to(self.repo.root)
+        code, out, _ = self.repo.run(doc_conserve.main, "--old", str(link / "docs/a.md"),
+                                     "--new", "docs/fontes-a.md")
+        self.assertEqual(code, 0, out)
+
+    def test_old_files_by_a_folder_now_a_link_to_where_it_moved(self):
+        # The old file is the one git knows by that path at REV, not the
+        # one the link leads to now.
+        (self.repo.root / "docs").rename(self.repo.root / "notas")
+        (self.repo.root / "docs").symlink_to("notas")
+        code, out, _ = self.repo.run(doc_conserve.main, "--old", "docs/a.md",
+                                     "--new", "notas/a.md")
+        self.assertEqual(code, 0, out)
+
+    def test_old_files_through_a_symlink_and_by_a_folder_now_a_link(self):
+        (self.repo.root / "docs").rename(self.repo.root / "notas")
+        (self.repo.root / "docs").symlink_to("notas")
+        link = self.repo.root.parent / "elo"
+        link.symlink_to(self.repo.root)
+        code, out, _ = self.repo.run(doc_conserve.main, "--old", str(link / "docs/a.md"),
+                                     "--new", "notas/a.md")
+        self.assertEqual(code, 0, out)
+
+    def test_old_files_by_a_folder_now_a_link_to_the_root(self):
+        # The walk stops at the first folder from the top that resolves to
+        # the root, and not at docs, which resolves to it too.
+        (self.repo.root / "docs/a.md").rename(self.repo.root / "a.md")
+        (self.repo.root / "docs").rmdir()
+        (self.repo.root / "docs").symlink_to(".")
+        code, out, _ = self.repo.run(doc_conserve.main, "--old", "docs/a.md", "--new", "a.md")
+        self.assertEqual(code, 0, out)
+
+    def test_old_files_in_a_repository_whose_name_ends_in_a_space(self):
+        spaced = self.repo.root.with_name("repo ")
+        self.repo.root.rename(spaced)
+        self.repo.root = spaced
+        self.move(NOTE)
+        code, out, _ = self.repo.run(doc_conserve.main, "--old", str(spaced / "docs/a.md"),
+                                     "--new", "docs/fontes-a.md")
+        self.assertEqual(code, 0, out)
+
+    def test_old_file_missing_at_rev_is_named_once(self):
+        with self.assertRaises(SystemExit) as e:
+            self.repo.run(doc_conserve.main, "--old", "docs/nao.md", "--new", "docs/a.md")
+        self.assertEqual(str(e.exception).count("HEAD:docs/nao.md"), 1, e.exception)
+
     def test_old_files_from_the_working_tree(self):
         self.repo.write("docs/copia.md", NOTE, dedent=False)
         code, out, _ = self.repo.run(doc_conserve.main, "--rev", "-", "--old", "docs/a.md",

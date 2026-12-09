@@ -348,11 +348,9 @@ diff --git "a/n\303\272mero.md" "b/n\303\272mero.md"
 EOF
 	run "$SCRIPT" patch
 	[ "$status" -eq 1 ]
-	esperado=$(cat <<'EOF'
-nota do autor's.md:1: força: Nunca retire.
-número.md:1: força: Nunca retire.
-EOF
-	)
+	# Sem heredoc dentro de $(...): o bash 3.2 do macOS procura ali o par
+	# do apóstrofo e não lê o arquivo.
+	esperado=$'nota do autor\'s.md:1: força: Nunca retire.\nnúmero.md:1: força: Nunca retire.'
 	[ "$output" = "$esperado" ]
 }
 

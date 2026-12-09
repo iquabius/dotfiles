@@ -81,7 +81,8 @@ setup() {
 }
 
 @test "linha removida com home não conta" {
-	sed -i '/antigo/d' velho.txt
+	sed -i.bak '/antigo/d' velho.txt
+	rm velho.txt.bak
 	git add velho.txt
 	run "$SCRIPT"
 	[ "$status" -eq 0 ]
@@ -115,7 +116,8 @@ setup() {
 
 @test "linha movida para outro arquivo não conta" {
 	grep antigo velho.txt >outro.txt
-	sed -i '/antigo/d' velho.txt
+	sed -i.bak '/antigo/d' velho.txt
+	rm velho.txt.bak
 	git add velho.txt outro.txt
 	run "$SCRIPT"
 	[ "$status" -eq 0 ]
@@ -124,7 +126,8 @@ setup() {
 @test "linha movida e copiada conta a cópia" {
 	grep antigo velho.txt >outro.txt
 	grep antigo velho.txt >mais.txt
-	sed -i '/antigo/d' velho.txt
+	sed -i.bak '/antigo/d' velho.txt
+	rm velho.txt.bak
 	git add velho.txt outro.txt mais.txt
 	run "$SCRIPT"
 	[ "$status" -eq 1 ]
@@ -230,6 +233,36 @@ setup() {
 	run "$SCRIPT"
 	[ "$status" -eq 0 ]
 	[ -z "$output" ]
+}
+
+@test "binário com home não passa por movido de uma linha com ? no lugar do NUL" {
+	printf '?%s/b %%p?%%q fim\n' "$H" >texto.txt
+	git add texto.txt
+	git commit -qm texto
+	git rm -q texto.txt
+	printf '\0%s/b %%p?%%q fim\n' "$H" >'b%p?.dat'
+	git add 'b%p?.dat'
+	run "$SCRIPT"
+	[ "$status" -eq 1 ]
+	[[ $output == *'b%p?.dat'* ]] || false
+	[[ $output == *"?$H/b %p?%q fim"* ]]
+}
+
+# O tr e o awk do macOS saem com erro num byte que não é UTF-8 quando o
+# locale é UTF-8, como o de um editor que commita.
+@test "binário com byte que não é UTF-8 passa num locale UTF-8" {
+	printf '\377\0b\n' >bin.dat
+	git add bin.dat
+	LC_ALL=C.UTF-8 run "$SCRIPT"
+	[ "$status" -eq 0 ]
+}
+
+@test "binário com byte que não é UTF-8 e home recusa num locale UTF-8" {
+	printf '\377\0%s/b\n' "$H" >bin.dat
+	git add bin.dat
+	LC_ALL=C.UTF-8 run "$SCRIPT"
+	[ "$status" -eq 1 ]
+	[[ $output == *bin.dat* ]]
 }
 
 @test "recusa não manda ao terminal os bytes de controle da linha" {

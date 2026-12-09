@@ -148,7 +148,8 @@ bats pacotes/bin/.local/bin/pelo-path.test.bats" ]
 }
 
 @test "ramo que tira o .config/revisao da lista ainda roda o make check" {
-	sed -i -e '/^\.config\/revisao$/d' -e '/^scripts\/$/d' .config/revisao
+	sed -i.bak -e '/^\.config\/revisao$/d' -e '/^scripts\/$/d' .config/revisao
+	rm .config/revisao.bak
 	git commit -qam "estreita a lista"
 	muda scripts/c
 	"$SCRIPT"
@@ -158,7 +159,8 @@ bats pacotes/bin/.local/bin/pelo-path.test.bats" ]
 @test "ramo que exclui o que a lista da base conta ainda o vê mudar" {
 	# A base sem o .config/revisao na lista, cuja mudança, contada, levaria
 	# ao make check e esconderia se o a foi visto.
-	sed -i '/^\.config\/revisao$/d' .config/revisao
+	sed -i.bak '/^\.config\/revisao$/d' .config/revisao
+	rm .config/revisao.bak
 	git commit -qam "base sem a lista na lista"
 	GIT_REVISAO_BASE=$(git rev-parse HEAD)
 	echo ':!pacotes/bin/.local/bin/a' >>.config/revisao

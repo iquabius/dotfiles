@@ -6,7 +6,10 @@ setup() {
     # Cada Bash recebe um diretório pessoal e um asdf descartáveis.
     export ASDF_DATA_DIR="$BATS_TEST_TMPDIR/dados do asdf"
     mkdir -p "$ASDF_DATA_DIR/shims" "$BATS_TEST_TMPDIR/bin"
-    ln -s /bin/true "$BATS_TEST_TMPDIR/bin/asdf"
+    # Um script, e não um link para o true do sistema, que não mora no
+    # mesmo lugar em toda parte (o macOS não tem /bin/true).
+    printf '#!/bin/sh\nexit 0\n' >"$BATS_TEST_TMPDIR/bin/asdf"
+    chmod +x "$BATS_TEST_TMPDIR/bin/asdf"
 }
 
 carrega() {
