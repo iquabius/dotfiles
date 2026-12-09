@@ -37,6 +37,35 @@ documento já existe: não crie outro. Troque o `@caminho` por um link
 com dica de carregamento e escreva no arquivo raiz, em frase plana, a
 regra do documento que vale sempre, se houver.
 
+## Conserto no lugar
+
+Estes achados se consertam no arquivo em que estão, o raiz ou o
+importado, sem documento novo. O importado de fora do repositório pode
+servir a outros projetos: não o edite; conserte a referência local e
+proponha o conserto a quem cuida dele.
+
+- O link sem dica (item 6): escreva no link a dica que nomeia o
+  gatilho. Se o link está num limite, ele sai dali: a regra fica no
+  limite por inteiro, em frase plana, e o link, com a dica, vai para a
+  seção do fluxo.
+- A dica que controla uma regra que vale sempre (item 6): escreva a
+  regra em frase plana no arquivo raiz e deixe a dica só no link para o
+  detalhe.
+- O limite que junta várias regras (item 3): divida-o em uma regra por
+  linha. O limite que linka para fora segue o primeiro caso desta
+  lista, e a orientação de operação que está nos limites, o movimento
+  lateral.
+- A regra duplicada (item 4): o limite duro fica nos limites, por
+  inteiro, com um ponteiro `§` para a seção do fluxo, que guarda o
+  mínimo de como; apague as outras cópias.
+
+## O porquê
+
+Quando o achado é um porquê no arquivo raiz (item 7), mova-o para o
+documento de convenções: para a seção que explica o assunto ou, se a
+regra é nova e controversa, para a justificativa por sessão. No arquivo
+raiz fica a regra, afiada para se entender sem ele.
+
 ## Documento de convenções
 
 Se o repositório não tem um documento de convenções do arquivo raiz

@@ -72,7 +72,8 @@ Para cada falha:
   errado, numa frase.
 - **Item:** qual dos itens acima (1 a 7).
 - **Vai para:** o caminho proposto em `docs/`, "divida a linha da lista",
-  "mova para § X" ou "troque o `@caminho` por link".
+  "mova para § X", "troque o `@caminho` por link", "escreva a dica no
+  link" ou "apague a cópia".
 - **Fica no arquivo raiz:** a frase que sobraria nele.
 
 Termine com a contagem de linhas e se o arquivo ficaria dentro da meta
