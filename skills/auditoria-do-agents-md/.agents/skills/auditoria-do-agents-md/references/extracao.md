@@ -42,19 +42,20 @@ regra do documento que vale sempre, se houver.
 Se o repositório não tem um documento de convenções do arquivo raiz
 (`docs/agents-md-conventions.md` ou o equivalente) e esta é a primeira
 extração estrutural, crie-o a partir do
-[modelo-de-convencoes.md](modelo-de-convencoes.md) e escreva na última
-seção dele, a da justificativa por sessão, um parágrafo sobre por que
-esta extração aconteceu.
+[modelo-de-convencoes.md](modelo-de-convencoes.md), no idioma do
+projeto, e escreva na última seção dele, a da justificativa por sessão,
+um parágrafo sobre por que esta extração aconteceu.
 
-Acrescente ao fim do arquivo raiz uma seção como esta:
+Acrescente ao fim do arquivo raiz uma seção como esta, no idioma do
+projeto:
 
 ```markdown
 ## Quando carregar documentos de fora
 
-Não carregue o [docs/agents-md-conventions.md](docs/agents-md-conventions.md)
-sem necessidade. **Load when:** for auditar ou enxugar este arquivo, ou
-o usuário perguntar pela estrutura dele, por que os limites ou as seções
-estão organizados assim ou pelas convenções dele.
+Não carregue o [docs/convencoes-do-agents-md.md](docs/convencoes-do-agents-md.md)
+sem necessidade. **Carregue quando:** for auditar ou enxugar este
+arquivo, ou o usuário perguntar pela estrutura dele, por que os limites
+ou as seções estão organizados assim ou pelas convenções dele.
 ```
 
 Não linke esse documento a partir dos limites.

@@ -101,8 +101,8 @@ sempre nem inventar regra para preencher o espaço.
 ## O que não sai do arquivo raiz
 
 Escreva estas coisas no arquivo raiz, em frases planas. A dica de
-carregamento (**Load when:**) controla a leitura de um documento, nunca
-uma regra que vale em todo turno.
+carregamento controla a leitura de um documento, nunca uma regra que vale
+em todo turno (o rótulo dela está em *Idioma*).
 
 - Os limites duros (sempre, nunca, pergunte antes), só no arquivo.
   Referência a outra seção do mesmo arquivo (`§ Nome`) pode; link para
@@ -124,6 +124,14 @@ os cole.
 
 ## Idioma
 
-Escreva o arquivo raiz e o documento de convenções no idioma de trabalho
-do projeto. Escolhidos os nomes das seções, mantenha-os: as auditorias
-seguintes precisam resolver as referências `§`.
+Escreva o arquivo raiz, os documentos extraídos e o documento de
+convenções no idioma de trabalho do projeto, inclusive o rótulo da dica de
+carregamento: "**Load when:**" num projeto em inglês, "**Carregue
+quando:**" num em português. O modelo de convenções e a seção-modelo do
+procedimento de extração estão em português e se traduzem ao entrar num
+projeto em outro idioma. O nome do documento de convenções também segue
+o idioma: `docs/agents-md-conventions.md` num projeto em inglês,
+`docs/convencoes-do-agents-md.md` num em português. Escolhidos os nomes
+das seções, mantenha-os: as auditorias seguintes precisam resolver as
+referências `§`. Escolhido o rótulo da dica, mantenha-o também: com um
+rótulo só, as dicas se acham numa busca.
