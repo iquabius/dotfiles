@@ -17,9 +17,10 @@ description: >-
 # Auditoria do AGENTS.md
 
 O arquivo de instruções para agentes da raiz é uma tabela de despacho, não
-um README. O agente o carrega em toda requisição, então cada linha disputa
-o contexto. O trabalho de rotina tem de caber nele sozinho; o trabalho fora
-da rotina tem de achar nele o documento a carregar e quando carregá-lo.
+um README. O agente o carrega no começo de cada sessão, então cada
+linha disputa o contexto. O trabalho de rotina tem de caber nele
+sozinho; o trabalho fora da rotina tem de achar nele o documento a
+carregar e quando carregá-lo.
 
 Esta skill chama de "arquivo raiz" o `AGENTS.md`, o `CLAUDE.md` ou o
 equivalente que o agente do repositório carrega sempre. Os arquivos de

@@ -43,10 +43,10 @@ afiada o bastante.
 
 ## Como um agente lê o arquivo raiz
 
-Ele o carrega em toda requisição, com o que ele importa, então cada
-linha disputa o contexto. Um documento só linkado fica fora do contexto
-até o agente decidir lê-lo: a dica de carregamento diz quando, e é uma
-instrução, não um mecanismo.
+Ele o carrega no começo de cada sessão, com o que ele importa, então
+cada linha disputa o contexto. Um documento só linkado fica fora do
+contexto até o agente decidir lê-lo: a dica de carregamento diz quando,
+e é uma instrução, não um mecanismo.
 
 ## Meta de tamanho
 
