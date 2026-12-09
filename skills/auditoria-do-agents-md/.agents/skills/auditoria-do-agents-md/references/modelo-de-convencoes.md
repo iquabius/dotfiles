@@ -1,9 +1,10 @@
 # Estrutura e convenções do AGENTS.md
 
 Justificativa de como o arquivo de instruções para agentes da raiz se
-organiza e de quando carregar documentos de fora. Não carregue este
-arquivo a menos que o usuário pergunte pela estrutura do arquivo raiz ou
-pelo porquê das convenções.
+organiza e de quando carregar documentos de fora. Carregue este arquivo
+para auditar ou enxugar o arquivo raiz, ou quando o usuário perguntar
+pela estrutura dele, pelo porquê das convenções ou pelas próprias
+convenções.
 
 As seções para o agente são enxutas: primeiro as travas (os limites),
 depois as regras (onde e como). Este arquivo guarda os porquês.
@@ -42,14 +43,18 @@ afiada o bastante.
 
 ## Como um agente lê o arquivo raiz
 
-Ele o carrega em toda requisição, então cada linha disputa o contexto. Os
-documentos de fora só entram quando uma dica de carregamento casa com a
-tarefa.
+Ele o carrega em toda requisição, então cada linha disputa o contexto.
+Um documento só linkado fica fora do contexto até o agente decidir
+lê-lo: a dica de carregamento diz quando, e é uma instrução, não um
+mecanismo.
 
 ## Meta de tamanho
 
-Arquivo raiz: menos de 150 linhas. Passou da meta, mova uma seção para
-`docs/` e deixe uma dica de carregamento no lugar.
+Arquivo raiz: menos de 150 linhas (troque o número se o projeto pedir
+outro). Passou da meta, mova o detalhe de uma seção para `docs/` e
+deixe uma dica de
+carregamento no lugar. O que vale em todo turno não sai para caber na
+meta.
 
 ## Antipadrões
 

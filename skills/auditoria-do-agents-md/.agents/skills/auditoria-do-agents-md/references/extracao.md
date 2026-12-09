@@ -21,7 +21,8 @@ reescrita só.
 4. Conserte as referências `§` se um título mudou de lugar ou de nome.
    Cada referência `§` dos limites ainda tem de apontar para um título
    do mesmo arquivo.
-5. Conte as linhas de novo.
+5. Conte as linhas de novo e confira a meta (*A meta de linhas*, no
+   SKILL.md).
 
 ## Movimento lateral
 
@@ -44,9 +45,9 @@ Acrescente ao fim do arquivo raiz uma seção como esta:
 ## Quando carregar documentos de fora
 
 Não carregue o [docs/agents-md-conventions.md](docs/agents-md-conventions.md)
-sem necessidade. **Load when:** o usuário perguntar pela estrutura deste
-arquivo, por que os limites ou as seções estão organizados assim ou pelas
-convenções dele.
+sem necessidade. **Load when:** for auditar ou enxugar este arquivo, ou
+o usuário perguntar pela estrutura dele, por que os limites ou as seções
+estão organizados assim ou pelas convenções dele.
 ```
 
 Não linke esse documento a partir dos limites.

@@ -8,7 +8,7 @@ description: >-
   docs/ com uma dica de quando carregá-lo. Relata os achados antes de
   editar e extrai um achado aceito por vez. Use quando pedirem para
   otimizar, enxugar, auditar ou extrair partes do AGENTS.md ou CLAUDE.md,
-  quando o arquivo da raiz passar de umas 150 linhas, trouxer um
+  quando o arquivo da raiz passar da meta de linhas, trouxer um
   tutorial inteiro ou um prompt de fora colado como veio.
   Também em inglês: "agents-md-optimizer", "slim AGENTS.md", "audit
   CLAUDE.md".
@@ -36,7 +36,9 @@ ele.
 ## Procedimento
 
 1. Leia o arquivo raiz e o documento de convenções do repositório, se
-   houver (`docs/agents-md-conventions.md` ou o equivalente).
+   houver (`docs/agents-md-conventions.md` ou o equivalente), mesmo que
+   a dica dele no arquivo raiz não cite a auditoria: a meta de linhas
+   pode morar nele.
 2. Audite com o [references/auditoria.md](references/auditoria.md), que
    fixa os itens e a ordem do relatório. Relate os achados antes de
    editar.
@@ -47,10 +49,23 @@ ele.
 5. Se o repositório não tem documento de convenções, semeie um a partir
    do [references/modelo-de-convencoes.md](references/modelo-de-convencoes.md)
    e acrescente ao fim do arquivo raiz uma seção que diga aos agentes
-   para não carregá-lo, a menos que o usuário pergunte pela estrutura.
-6. Conte as linhas de novo. A meta é ficar abaixo de 150 linhas. Se o
-   arquivo ainda passa, nomeie a próxima seção a extrair; não invente
-   regra para preencher o espaço.
+   para carregá-lo só para auditar ou enxugar o arquivo raiz, ou quando
+   o usuário perguntar pela estrutura.
+6. Conte as linhas de novo e confira a meta, como diz *A meta de
+   linhas*.
+
+## A meta de linhas
+
+A meta é a que o documento de convenções do repositório fixa; sem ele,
+ou com um que não fixe meta, é ficar abaixo de 150 linhas. Conte as
+linhas do arquivo raiz com `wc -l`.
+
+Acima da meta, nomeie a maior seção com detalhe que a rotina dispensa,
+e o que sai dela para `docs/`. O que
+vale em todo turno não sai: os limites duros, os comandos frequentes e
+os padrões de uma linha (*O que não sai do arquivo raiz*). Se só isso
+sobra acima da meta, diga isso e pare: a meta não justifica tirar do
+arquivo o que vale sempre nem inventar regra para preencher o espaço.
 
 ## O que não sai do arquivo raiz
 

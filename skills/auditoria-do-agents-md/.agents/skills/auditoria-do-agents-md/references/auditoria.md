@@ -7,8 +7,9 @@ que fica, e pare.
 
 ## 1. Tamanho
 
-Conte as linhas. A meta é ficar abaixo de 150. Se passa, nomeie a maior
-seção que não é limite duro.
+Conte as linhas e confira a meta como diz *A meta de linhas*, no
+SKILL.md, que também diz o que nomear quando o arquivo passa dela e
+quando parar.
 
 ## 2. Tutoriais inteiros
 
@@ -17,7 +18,9 @@ tabela de instalação, uma tabela de substituições ou marcas d'água em
 comentário HTML. O mesmo vale para o conteúdo importado sem tradução:
 banners "CRITICAL:" de um pacote de prompts, matrizes de instalação,
 tutoriais com um título por parágrafo, ainda que úteis. Destino:
-`docs/<assunto>.md`, mais uma frase plana no arquivo raiz.
+`docs/<assunto>.md`, mais uma frase plana no arquivo raiz. O tamanho só
+aponta a seção: o achado propõe extrair o detalhe que a rotina dispensa,
+e o que vale em todo turno fica (*A meta de linhas*, no SKILL.md).
 
 ## 3. Limites
 
@@ -66,6 +69,7 @@ Para cada falha:
   ou "mova para § X".
 - **Fica no arquivo raiz:** a frase que sobraria nele.
 
-Termine com a contagem de linhas e se o arquivo ficaria abaixo de 150
-depois das mudanças propostas. Não edite antes de o usuário aceitar uma
+Termine com a contagem de linhas e se o arquivo ficaria dentro da meta
+depois das mudanças propostas; se não ficaria só por causa do que vale
+em todo turno, diga isso. Não edite antes de o usuário aceitar uma
 parte dos achados.
