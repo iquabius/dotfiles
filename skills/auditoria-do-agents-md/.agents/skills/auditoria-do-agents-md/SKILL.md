@@ -88,7 +88,9 @@ uma regra que vale em todo turno.
 - Os limites duros (sempre, nunca, pergunte antes), só no arquivo.
   Referência a outra seção do mesmo arquivo (`§ Nome`) pode; link para
   `docs/`, para outro arquivo ou para a web, não.
-- Os comandos que o agente roda com frequência, um por linha.
+- Os comandos que o agente roda com frequência, um por linha, do jeito
+  que o repositório os roda. A tabela de opções de uma ferramenta não é
+  um desses comandos: ela vai para um documento ou para o `--help`.
 - Os padrões de uma linha que precisam valer até numa tarefa avulsa
   (gerenciador de pacotes, ferramenta de busca, idioma).
 

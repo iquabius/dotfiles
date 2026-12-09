@@ -61,7 +61,8 @@ turno não sai para caber na meta.
 
 - **Prosa no lugar de exemplo.** Um comando vale mais que um parágrafo
   descrevendo o comando.
-- **Opções de ferramenta no arquivo.** Aponte para o `--help` ou para um
+- **Tabela de opções de ferramenta no arquivo.** O comando que o projeto
+  roda fica; a referência das opções vai para o `--help` ou para um
   documento carregado sob demanda. As opções mudam.
 - **Justificativa duplicada.** O porquê fica aqui, não nos limites nem nas
   seções de onde e como.
