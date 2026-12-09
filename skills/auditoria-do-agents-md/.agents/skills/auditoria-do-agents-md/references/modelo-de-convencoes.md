@@ -1,13 +1,16 @@
 # Estrutura e convenções do AGENTS.md
 
+Aqui, "arquivo raiz" é o AGENTS.md (ou o CLAUDE.md) da raiz do
+repositório, que o agente carrega sempre.
+
 Justificativa de como o arquivo de instruções para agentes da raiz se
 organiza e de quando carregar documentos de fora. Carregue este arquivo
 para auditar ou enxugar o arquivo raiz, ou quando o usuário perguntar
 pela estrutura dele, pelo porquê das convenções ou pelas próprias
 convenções.
 
-As seções para o agente são enxutas: primeiro as travas (os limites),
-depois as regras (onde e como). Este arquivo guarda os porquês.
+As seções para o agente são enxutas: primeiro os limites duros, depois
+as regras (onde e como). Este arquivo guarda os porquês.
 
 ## Por que os limites são uma lista curta, só no arquivo
 
