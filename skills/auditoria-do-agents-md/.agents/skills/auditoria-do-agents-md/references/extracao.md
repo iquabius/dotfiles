@@ -20,7 +20,8 @@ reescrita só.
    passa a ser do projeto de destino.
 4. Conserte as referências `§` se um título mudou de lugar ou de nome.
    Cada referência `§` dos limites ainda tem de apontar para um título
-   do mesmo arquivo.
+   do mesmo arquivo. Conserte também os links relativos do trecho que
+   mudou de pasta, para apontarem aos mesmos arquivos de antes.
 5. Conte as linhas de novo e confira a meta (*A meta de linhas*, no
    SKILL.md).
 
