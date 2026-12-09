@@ -300,6 +300,74 @@ mensagem ainda tem de explicar a mudança sozinha.
    enviada para outros, a menos que o usuário peça; condensar os fixups
    num ramo ainda não mesclado (Antes de escrever, passo 5) não é isso.
 
+## Quando o usuário manda reescrever a história
+
+Quando o usuário manda reescrever uma história (limpeza, squash,
+reordenação), nada do que vai ao git fala da reescrita: nem a mensagem,
+nem o arquivo commitado, nem a tarefa do rastreador. Cada mensagem fala
+do conteúdo do seu commit, e nunca da série antiga nem do ramo de
+segurança; a série termina no último commit de conteúdo, sem commit que
+feche a limpeza. Antes de apontar o ramo para a série nova, varra os
+rastros em cada commit dela, e não só na ponta, porque o rastro que
+entra num commit e sai noutro fica na história. Compare a árvore de cada
+commit com a base, e não cada commit com o pai: a diferença para a base
+cobre o merge e o arquivo binário. Procure os termos em três lugares,
+cada um sem o que o cerca: nas mensagens, nos nomes dos arquivos que
+diferem da base e nas linhas de conteúdo que a série acrescentou ou
+tirou, sem os cabeçalhos do patch, o contexto nem o `@@`, onde ficam
+menções antigas que a série não mexeu.
+
+```bash
+(
+set -euo pipefail
+termos='limpeza|rebase|reescr|série|<ramos de segurança>|<ids de tarefas apagadas>|<shas da série antiga>'
+t=$(mktemp -d)
+trap 'rm -rf "$t"' EXIT
+commits=$(git rev-list <base>..<série nova>)
+git log --no-notes -i -E --grep="$termos" --format='%h %s' <base>..<série nova>
+for c in $commits; do
+    git diff -z --name-only --no-renames --no-relative <base> "$c" |
+        tr '\0' '\n' >"$t/nomes"
+    git diff --no-color --no-relative --no-ext-diff --no-textconv --text \
+        --no-renames -U0 <base> "$c" >"$t/patch"
+    awk '/^diff --git /{h=1} /^@@/{h=0; next} !h && /^[-+]/' "$t/patch" >"$t/linhas"
+    cat "$t/nomes" "$t/linhas" |
+        { grep -a -i -E -e "$termos" || [ $? -eq 1 ]; } | sed "s/^/$c: /"
+done
+)
+```
+
+Escape em `termos` o que um nome tiver de metacaractere da expressão
+regular ou de aspa. Cada sha antigo entra pelo prefixo de quatro
+caracteres, o menor que o git aceita como abreviação, para pegar toda
+citação dele; confira o que casar, porque o prefixo curto também casa
+com outro texto. O `--no-notes` deixa as notas do git fora da busca
+nas mensagens. O `--no-color`, o `--no-relative`, o `--no-ext-diff` e o
+`--no-textconv` desligam a cor, o diff relativo à pasta, o diff externo
+e a conversão de texto que a configuração ou o `.gitattributes` ligam.
+Os nomes vêm do `--name-only`, que lista também o arquivo vazio e o que
+só mudou de modo (com o `--no-renames`, a renomeação aparece como
+arquivo tirado e arquivo novo); com o `-z`, saem crus, sem o escape que
+o git põe na aspa, na barra invertida e no caractere de controle, e o
+`tr` troca o separador nulo por quebra de linha. O `awk` guarda só as
+linhas com `+` ou `-` dentro de um bloco `@@`, o que a série
+acrescentou ou tirou desde a base, o retrato das tarefas que o git leva
+incluído; o `grep -a` não descarta a linha de um arquivo binário, mas o
+texto gravado noutra codificação (UTF-16, por exemplo) não casa.
+Qualquer comando que falha para a varredura com erro (`set -euo
+pipefail`, no subshell), e só o `grep` que não acha nada (saída 1) passa
+como commit sem rastro; o `trap` apaga o diretório temporário também na
+falha. Rode o bloco como comando próprio, e não como condição de um
+`if`, `while`, `&&`, `||` ou `!`: ali o bash ignora o efeito do `set -e`
+dentro do subshell, e a varredura que falhou no meio pode sair
+incompleta, com status 0.
+A linha que a série só mexeu, e que já citava o termo, também aparece:
+o rastro é o que ela acrescentou. O sha antigo citado num arquivo vira
+uma descrição, ou um sha que exista antes do commit que o cita.
+
+O ramo de segurança pode ficar, local e fora do ramo principal, se o
+usuário quiser.
+
 ## Autoconferência antes de mostrar o rascunho ou de commitar
 
 - O primeiro parágrafo nomeia o que estava errado, como fato sobre o
