@@ -256,7 +256,10 @@ motivo de o TDD estar desligado, ou o "No functional change.".
 **8. Mesclar.** Condense o ramo (passo 7 da `revisao-rigorosa`), com a
 árvore igual à revisada e, na força do portão, o commit do teste ainda
 antes do commit do código. Marque a ponta e mescle pelo rito do
-cartucho; o push segue o que o `AGENTS.md` disser.
+cartucho; o push segue o que o `AGENTS.md` disser. Quando o Codex
+conduz, ele para na marca e entrega a ponta e o relatório ao autor, que
+faz o merge, o push e o fechamento da tarefa, como diz "Quando o Codex
+conduz" da `revisao-rigorosa`.
 
 ## Critérios de conclusão
 
