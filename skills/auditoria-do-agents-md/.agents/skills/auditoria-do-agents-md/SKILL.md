@@ -37,10 +37,9 @@ ele.
 
 1. Leia o arquivo raiz e o documento de convenções do repositório, se
    houver (`docs/agents-md-conventions.md` ou o equivalente).
-2. Audite com o [references/auditoria.md](references/auditoria.md).
-   Relate os achados antes de editar. Severidade: o tamanho e os
-   tutoriais inteiros primeiro, depois o arquivamento errado, depois as
-   dicas de carregamento que faltam.
+2. Audite com o [references/auditoria.md](references/auditoria.md), que
+   fixa os itens e a ordem do relatório. Relate os achados antes de
+   editar.
 3. Espere o usuário aceitar os achados que quer extrair. Não reescreva o
    arquivo inteiro numa passada calada.
 4. Extraia cada achado aceito com o
