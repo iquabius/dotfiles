@@ -260,8 +260,12 @@ Até ~600 linhas de documentos no escopo, contadas sobre a lista da
 seção 1, um subagente para tudo, que extrai as afirmações por conta
 própria; acima disso, lotes de ~600 linhas por grupos de documentos,
 sem partir um documento nem uma entrada, todos lançados numa mensagem
-só. O modelo é o que a `revisao-rigorosa` fixa para os eixos dela (o
-parágrafo "Modelo" do passo 4), também fora da revisão. O Codex roda
+só. Fora de uma revisão (o momento 1b e o Fatos avulso), o subagente é
+o agente `verificador` (Sonnet com esforço médio), onde ele estiver
+instalado, como no cartucho de mensagem de commit, que divide com este
+o subagente do momento 1b. No eixo Fatos da `revisao-rigorosa`, e onde
+o agente não existir, o modelo é o que ela fixa para os eixos dela (o
+parágrafo "Modelo" do passo 4). O Codex roda
 ao lado de cada lote, com o mesmo pedido depois do preâmbulo do motor
 (SKILL.md da `checagem-de-fatos`, "O segundo provedor: Codex"), e as
 duas listas se casam por `arquivo:linha` e pela citação da afirmação.

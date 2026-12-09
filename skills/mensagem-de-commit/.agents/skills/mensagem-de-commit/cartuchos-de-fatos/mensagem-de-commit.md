@@ -285,16 +285,20 @@ verbo, a atribuição nem a contagem.
 
 ## 8. Lotes e modelo
 
-Um subagente por série, por padrão, no modelo que a `revisao-rigorosa`
-fixa para os eixos dela (o parágrafo "Modelo" do passo 4 dela), também
-quando esta checagem roda sozinha e não como o eixo Fatos; lotes de 4–8
-afirmações acima de ~30 afirmações, todos lançados numa mensagem só. A
-passada do agente autor (momento 1) não usa subagente.
+Um subagente por série, por padrão. Fora de uma revisão (o momento 1b e
+o Fatos avulso dos momentos 2 e 3), o subagente é o agente
+`verificador` (no Claude Code, `subagent_type: "verificador"`: Sonnet
+com esforço médio, sem o CLAUDE.md, sem as ferramentas de edição),
+onde ele estiver instalado. Como o eixo Fatos da `revisao-rigorosa`, e
+onde o agente não existir, roda no modelo que a `revisao-rigorosa` fixa
+para os eixos dela (o parágrafo "Modelo" do passo 4 dela). Lotes de
+4–8 afirmações acima de ~30 afirmações, todos lançados numa mensagem
+só. A passada do agente autor (momento 1) não usa subagente.
 
 O Codex roda ao lado do subagente nos momentos 1b, 2 e 3, com o
 pedido abaixo depois do preâmbulo do motor (SKILL.md da
 `checagem-de-fatos`, "O segundo provedor:
-Codex"), e não no momento 1. Quando o verificador extrai por conta
+Codex"), e não no momento 1. Quando o subagente extrai por conta
 própria, as duas listas se casam por `sha:line` e pela citação da
 afirmação. O Codex devolve a saída enxuta do motor (o mesmo trecho,
 "Saída enxuta"), com `{"sha", "line", "verdict", "claim_quote"}` no
