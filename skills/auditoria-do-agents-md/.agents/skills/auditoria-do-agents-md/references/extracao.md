@@ -40,14 +40,18 @@ regra do documento que vale sempre, se houver.
 ## Documento de convenções
 
 Se o repositório não tem um documento de convenções do arquivo raiz
-(`docs/agents-md-conventions.md` ou o equivalente) e esta é a primeira
-extração estrutural, crie-o a partir do
+(`docs/agents-md-conventions.md` ou o equivalente), crie-o na primeira
+extração que precisa dele (a primeira de *Uma linha mais um documento*,
+ou a primeira que leva um porquê para ele, item 7 do checklist), a
+partir do
 [modelo-de-convencoes.md](modelo-de-convencoes.md), no idioma do
 projeto, e escreva na última seção dele, a da justificativa por sessão,
 um parágrafo sobre por que esta extração aconteceu.
 
-Acrescente ao fim do arquivo raiz uma seção como esta, no idioma do
-projeto:
+Na mesma edição, acrescente ao fim do arquivo raiz uma seção como esta,
+no idioma do projeto e com o caminho real do documento. Se o arquivo raiz
+já aponta o documento, não acrescente outra seção: ponha a auditoria
+entre os gatilhos de onde ele o aponta.
 
 ```markdown
 ## Quando carregar documentos de fora

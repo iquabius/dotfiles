@@ -66,13 +66,10 @@ ele.
 3. Espere o usuário aceitar os achados que quer extrair. Não reescreva o
    arquivo inteiro numa passada calada.
 4. Extraia cada achado aceito com o
-   [references/extracao.md](references/extracao.md).
-5. Se o repositório não tem documento de convenções, semeie um a partir
-   do [references/modelo-de-convencoes.md](references/modelo-de-convencoes.md)
-   e acrescente ao fim do arquivo raiz uma seção que diga aos agentes
-   para carregá-lo só para auditar ou enxugar o arquivo raiz, ou quando
-   o usuário perguntar pela estrutura.
-6. Conte as linhas de novo e confira a meta, como diz *A meta de
+   [references/extracao.md](references/extracao.md). Ele diz
+   também quando semear o documento de convenções a partir do
+   [references/modelo-de-convencoes.md](references/modelo-de-convencoes.md).
+5. Conte as linhas de novo e confira a meta, como diz *A meta de
    linhas*.
 
 ## A meta de linhas
