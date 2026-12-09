@@ -37,7 +37,8 @@ arquitetura-de-docs
 
 # O arquivo de instruções para agentes da raiz (AGENTS.md, CLAUDE.md)
 # como tabela de despacho: auditar e extrair para docs/ com dica de
-# carregamento.
+# carregamento. A documentação em geral (README, docs/, notas) fica com
+# a arquitetura-de-docs.
 auditoria-do-agents-md
 
 # Mapa de tickets de decisão para trabalho maior que uma sessão

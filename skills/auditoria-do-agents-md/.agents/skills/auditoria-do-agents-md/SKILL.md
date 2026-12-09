@@ -9,7 +9,11 @@ description: >-
   editar e extrai um achado aceito por vez. Use quando pedirem para
   otimizar, enxugar, auditar ou extrair partes do AGENTS.md ou CLAUDE.md,
   quando o arquivo da raiz passar da meta de linhas, trouxer um
-  tutorial inteiro ou um prompt de fora colado como veio.
+  tutorial inteiro ou um prompt de fora colado como veio. Não reorganiza
+  a documentação em geral (arquitetura-de-docs), não registra decisões
+  de projeto (adr), não escreve o cartucho do laço
+  (laco-de-operacao) nem confere fatos contra o código
+  (checagem-de-fatos).
   Também em inglês: "agents-md-optimizer", "slim AGENTS.md", "audit
   CLAUDE.md".
 ---
@@ -26,6 +30,21 @@ Esta skill chama de "arquivo raiz" o `AGENTS.md`, o `CLAUDE.md` ou o
 equivalente que o agente do repositório carrega sempre. Os arquivos de
 apoio ficam em `references/`: o checklist da auditoria, o procedimento de
 extração e o modelo do documento de convenções.
+
+## O que esta skill é, e o que não é
+
+Ela cuida do arquivo raiz e do que a extração dele escreve; o resto
+tem dono:
+
+- A documentação do repositório em geral (README, `docs/`, notas, mapas)
+  é da `arquitetura-de-docs`, que também lê o arquivo raiz como regra da
+  casa.
+- A decisão de projeto, que o arquivo raiz só cita, é da `adr`; a razão
+  de uma regra do arquivo raiz vai para o documento de convenções.
+- O cartucho do laço de operação, que o arquivo raiz só aponta, é da
+  `laco-de-operacao`.
+- Conferir contra o repositório o que o arquivo raiz afirma sobre o
+  código é da `checagem-de-fatos`.
 
 ## Quando rodar
 
