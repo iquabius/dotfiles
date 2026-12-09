@@ -249,9 +249,9 @@ teste que falha.
 pronto, e não um só no fim: na força do portão, o teste da etapa 3 já
 saiu num commit, e o código sai noutro. A mensagem segue a
 `mensagem-de-commit`, com a autoconferência da `checagem-de-fatos`
-antes de mostrar o rascunho; do laço, ela leva o teste que falha no
-commit pai e passa neste, com a linha da saída, ou o motivo de o TDD
-estar desligado, ou o "No functional change.".
+antes de mostrar o rascunho ou de commitar; do laço, ela leva o teste
+que falha no commit pai e passa neste, com a linha da saída, ou o
+motivo de o TDD estar desligado, ou o "No functional change.".
 
 **8. Mesclar.** Condense o ramo (passo 7 da `revisao-rigorosa`), com a
 árvore igual à revisada e, na força do portão, o commit do teste ainda

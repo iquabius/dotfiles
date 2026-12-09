@@ -202,7 +202,8 @@ relatório?" acaba com a credibilidade do autor diante desse revisor.
 Vale o mesmo para todo fato que a mensagem afirma sobre a árvore: um sha
 citado e o que ele fez, um caminho e o que ele diz, uma regra citada de um
 arquivo de instruções e o verbo dela, uma contagem, uma data, um "comment
-only". Antes de mostrar o rascunho, confira cada um com o comando que o
+only". Antes de mostrar o rascunho, ou de fazer o commit onde ninguém
+pede para aprová-lo, confira cada um com o comando que o
 prova (`git show <sha>`, `git show :<path>`, `git show HEAD:<path>`, a
 execução dos testes) e tenha a saída em mãos. O cartucho de checagem de
 fatos desta skill (`cartuchos-de-fatos/mensagem-de-commit.md`, que a
@@ -271,9 +272,12 @@ mensagem ainda tem de explicar a mudança sozinha.
 
 ## Fluxo
 
-1. Rascunhe a mensagem inteira (assunto, corpo, trailers) e mostre-a ao
-   usuário. **Não rode `git commit` antes de o usuário confirmar
-   explicitamente.**
+1. Rascunhe a mensagem inteira (assunto, corpo, trailers). Onde o
+   usuário ou o repositório pedem para aprovar a mensagem, ou o diff,
+   antes do commit, mostre a mensagem (com o diff, quando é ele que se
+   aprova) e **não rode `git commit` antes de o usuário confirmar
+   explicitamente**; sem esse pedido, faça o commit e mostre a mensagem
+   no relato.
 2. Ponha no stage só o que pertence a este commit. Nunca ponha segredos
    no stage (arquivos `.env`, credenciais, chaves privadas).
 3. Grave a mensagem num arquivo, com a ferramenta de escrita, fora da
@@ -296,7 +300,7 @@ mensagem ainda tem de explicar a mudança sozinha.
    enviada para outros, a menos que o usuário peça; condensar os fixups
    num ramo ainda não mesclado (Antes de escrever, passo 5) não é isso.
 
-## Autoconferência antes de mostrar o rascunho
+## Autoconferência antes de mostrar o rascunho ou de commitar
 
 - O primeiro parágrafo nomeia o que estava errado, como fato sobre o
   código?

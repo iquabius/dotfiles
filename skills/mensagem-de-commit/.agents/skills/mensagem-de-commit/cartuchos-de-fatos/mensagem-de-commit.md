@@ -237,10 +237,11 @@ ramo principal, cada um barato porque o artefato é curto:
    de tarefas): um subagente só de leitura, sem nada do contexto da
    sessão, sobre o rascunho e a mudança que ele descreve (o pedido
    abaixo, com o rascunho no lugar do intervalo). Ele roda depois do
-   momento 1 e antes de a mensagem ir ao autor; onde o commit espera a
-   aprovação do diff pelo autor, a mensagem vai com o diff, e a
-   aprovação cobre os dois. É o contexto limpo que falta ao momento 1,
-   na única hora em que uma correção ainda sai de graça nesse ramo.
+   momento 1 e antes do commit, e antes de a mensagem ir ao autor onde
+   ele a aprova; onde o commit espera a aprovação do diff pelo autor, a
+   mensagem vai com o diff, e a aprovação cobre os dois. É o contexto
+   limpo que falta ao momento 1, na única hora em que uma correção ainda
+   sai de graça nesse ramo.
    Quando o commit muda documentação (uma nota, a página de entrada, o
    glossário), o mesmo subagente recebe também o pedido do cartucho de
    documentação da skill `arquitetura-de-docs`, com o escopo dele sobre
