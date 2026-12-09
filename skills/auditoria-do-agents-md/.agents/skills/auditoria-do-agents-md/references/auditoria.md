@@ -1,9 +1,10 @@
 # Checklist da auditoria
 
-Leia o arquivo raiz uma vez. Confira cada item. Relate só os itens que
-falham, nesta ordem. Cite o título da seção e o intervalo de linhas. Não
-proponha a reescrita junto com o achado: nomeie o destino e a frase
-que fica, e pare.
+Leia o arquivo raiz uma vez, com o que ele importa. Confira cada item.
+Relate só os itens que falham, nesta ordem. Cite o arquivo (o raiz ou
+o importado), o título da seção e o intervalo de linhas. Não proponha
+a reescrita junto com o achado: nomeie o destino e a frase que fica, e
+pare.
 
 ## 1. Tamanho
 
@@ -51,7 +52,11 @@ Todo link para um documento de fora precisa de uma dica de carregamento
 que nomeie um gatilho (escrever um commit, rodar um fluxo, escrever
 código que chama muitas ferramentas de linha de comando). Falha a dica
 que controla uma regra que vale sempre: essa regra é uma frase plana, e
-a dica fica no link para o documento de detalhe.
+a dica fica no link para o documento de detalhe. Falha também o
+`@caminho` que importa um documento que só serve fora da rotina: a
+importação o põe no contexto em toda sessão, e ele deveria ser um link
+com dica (*Importação para link*, no [procedimento de
+extração](extracao.md)).
 
 ## 7. O porquê no arquivo raiz
 
@@ -63,10 +68,11 @@ se entende sem o porquê, afie a regra antes.
 
 Para cada falha:
 
-- **Onde:** o título e o que está errado, numa frase.
+- **Onde:** o arquivo, o título, o intervalo de linhas e o que está
+  errado, numa frase.
 - **Item:** qual dos itens acima (1 a 7).
-- **Vai para:** o caminho proposto em `docs/`, "divida a linha da lista"
-  ou "mova para § X".
+- **Vai para:** o caminho proposto em `docs/`, "divida a linha da lista",
+  "mova para § X" ou "troque o `@caminho` por link".
 - **Fica no arquivo raiz:** a frase que sobraria nele.
 
 Termine com a contagem de linhas e se o arquivo ficaria dentro da meta

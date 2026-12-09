@@ -30,6 +30,13 @@ Quando o achado é de arquivamento errado, não crie documento. Mova o
 parágrafo para a seção do assunto dele; se ela não existe, crie um título
 curto. Atualize o ponteiro `§` nos limites.
 
+## Importação para link
+
+Quando o achado é um `@caminho` que não precisa valer em todo turno, o
+documento já existe: não crie outro. Troque o `@caminho` por um link
+com dica de carregamento e escreva no arquivo raiz, em frase plana, a
+regra do documento que vale sempre, se houver.
+
 ## Documento de convenções
 
 Se o repositório não tem um documento de convenções do arquivo raiz
@@ -55,5 +62,5 @@ Não linke esse documento a partir dos limites.
 ## Depois da edição
 
 Mostre ao usuário a contagem de linhas antes e depois, o caminho do
-documento novo e a frase que ficou no arquivo raiz. Se ele aceitou um
-segundo achado, comece-o só depois de este estar no lugar.
+documento novo, quando houver, e o que ficou no arquivo raiz. Se ele
+aceitou um segundo achado, comece-o só depois de este estar no lugar.

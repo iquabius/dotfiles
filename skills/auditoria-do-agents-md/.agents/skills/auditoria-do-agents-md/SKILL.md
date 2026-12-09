@@ -35,10 +35,11 @@ ele.
 
 ## Procedimento
 
-1. Leia o arquivo raiz e o documento de convenções do repositório, se
-   houver (`docs/agents-md-conventions.md` ou o equivalente), mesmo que
-   a dica dele no arquivo raiz não cite a auditoria: a meta de linhas
-   pode morar nele.
+1. Leia o arquivo raiz, o que ele importa e o documento de convenções
+   do repositório, se houver (`docs/agents-md-conventions.md` ou o
+   equivalente), mesmo que a dica dele no arquivo raiz não cite a
+   auditoria: a meta de linhas pode morar nele. Um `CLAUDE.md` que é
+   link simbólico para o `AGENTS.md` é o mesmo arquivo.
 2. Audite com o [references/auditoria.md](references/auditoria.md), que
    fixa os itens e a ordem do relatório. Relate os achados antes de
    editar.
@@ -58,14 +59,24 @@ ele.
 
 A meta é a que o documento de convenções do repositório fixa; sem ele,
 ou com um que não fixe meta, é ficar abaixo de 150 linhas. Conte as
-linhas do arquivo raiz com `wc -l`.
+linhas que o agente carrega sempre: `wc -l` no arquivo raiz e em cada
+arquivo que ele importa, com as importações aninhadas, salvo se o
+documento de convenções contar de outro jeito. Use a mesma conta antes e
+depois da edição. No Claude Code, as importações vão até quatro saltos,
+um `@caminho` entre crases ou num bloco cercado não importa nada, e a
+importação que um arquivo do projeto faz de um caminho fora do
+diretório de trabalho só carrega depois de aprovada. Ele também tira os
+comentários HTML de bloco antes de carregar o arquivo: desconte as
+linhas deles do `wc -l`.
 
 Acima da meta, nomeie a maior seção com detalhe que a rotina dispensa,
-e o que sai dela para `docs/`. O que
-vale em todo turno não sai: os limites duros, os comandos frequentes e
-os padrões de uma linha (*O que não sai do arquivo raiz*). Se só isso
-sobra acima da meta, diga isso e pare: a meta não justifica tirar do
-arquivo o que vale sempre nem inventar regra para preencher o espaço.
+e o que sai dela para `docs/`, ou a
+importação que não precisa valer em todo turno e pode virar link com
+dica. O que vale em todo turno não sai: os limites duros, os comandos
+frequentes, os padrões de uma linha (*O que não sai do arquivo raiz*) e
+a importação que precisa valer sempre. Se só isso sobra acima da meta,
+diga isso e pare: a meta não justifica tirar do arquivo o que vale
+sempre nem inventar regra para preencher o espaço.
 
 ## O que não sai do arquivo raiz
 

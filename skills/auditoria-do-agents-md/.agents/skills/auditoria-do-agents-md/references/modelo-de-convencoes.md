@@ -43,18 +43,19 @@ afiada o bastante.
 
 ## Como um agente lê o arquivo raiz
 
-Ele o carrega em toda requisição, então cada linha disputa o contexto.
-Um documento só linkado fica fora do contexto até o agente decidir
-lê-lo: a dica de carregamento diz quando, e é uma instrução, não um
-mecanismo.
+Ele o carrega em toda requisição, com o que ele importa, então cada
+linha disputa o contexto. Um documento só linkado fica fora do contexto
+até o agente decidir lê-lo: a dica de carregamento diz quando, e é uma
+instrução, não um mecanismo.
 
 ## Meta de tamanho
 
-Arquivo raiz: menos de 150 linhas (troque o número se o projeto pedir
-outro). Passou da meta, mova o detalhe de uma seção para `docs/` e
-deixe uma dica de
-carregamento no lugar. O que vale em todo turno não sai para caber na
-meta.
+Arquivo raiz: menos de 150 linhas, contando o que ele importa (troque o
+número se o projeto pedir outro). Passou da meta, mova o detalhe de
+uma seção para
+`docs/`, ou troque por um link uma importação que não vale em todo
+turno, e deixe uma dica de carregamento no lugar. O que vale em todo
+turno não sai para caber na meta.
 
 ## Antipadrões
 
