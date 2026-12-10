@@ -34,6 +34,15 @@ print("\n".join(cmds))' "$PACOTE" "$ferramenta"
 	[ -x "$BATS_TEST_DIRNAME/../pacotes/bin/.local/bin/claude-revisao-guarda" ]
 }
 
+@test "o pacote fixa o modelo, o esforço e a janela da compactação" {
+	run python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+print(d.get("model"), d.get("effortLevel"), d.get("autoCompactWindow"))' "$PACOTE"
+	[ "$status" -eq 0 ]
+	[ "$output" = "opus medium 666000" ]
+}
+
 @test "os hooks WorktreeCreate e WorktreeRemove apontam para os scripts do pacote" {
 	for par in WorktreeCreate:worktree-sibling-dir.sh WorktreeRemove:worktree-remove.sh; do
 		run python3 -c '

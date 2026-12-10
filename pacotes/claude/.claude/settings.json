@@ -35,6 +35,9 @@
   },
   "theme": "dark-daltonized",
   "tui": "fullscreen",
+  "model": "opus",
+  "effortLevel": "medium",
+  "autoCompactWindow": 666000,
   "skipWorkflowUsageWarning": true,
   "enabledPlugins": {
     "chrome-devtools-mcp@claude-plugins-official": true,
