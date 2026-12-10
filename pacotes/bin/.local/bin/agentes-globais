@@ -1,0 +1,194 @@
+#!/bin/sh
+# agentes-globais: monta as instruções globais do Codex e do Cursor a partir
+# do CLAUDE.md global do pacote claude, que o Claude Code lê direto.
+#
+# Uso: agentes-globais [--conferir] [parte ...]
+#
+# A montagem é o CLAUDE.md do pacote claude seguido de cada parte, na ordem,
+# com uma linha vazia entre elas. De cada uma saem as linhas que são só uma
+# importação por caminho (@~/..., @/..., @./..., @../...), que o Codex e o
+# Cursor não resolvem, e as linhas vazias do começo; a que fica vazia não
+# entra. Grava, com a marca de gerado na primeira linha do texto:
+#
+#   ~/.codex/AGENTS.md            a montagem
+#   ~/.cursor/rules/global.mdc    a montagem, depois do frontmatter alwaysApply
+#
+# Recusa, sem gravar nenhum dos dois, o destino que é uma pasta e o arquivo
+# comum sem a marca na linha dela, que pode ter sido escrito à mão. Cada
+# arquivo se grava num temporário da mesma pasta e entra no lugar por mv,
+# que troca também um link simbólico antigo sem escrever no alvo dele. Com
+# --conferir, não grava: compara os dois com a montagem e sai com 1 se
+# algum falta ou difere, dizendo qual em stderr.
+#
+# AGENTES_GLOBAIS_BASE troca o CLAUDE.md de partida (para os testes).
+# Sai com 0 ao concluir, 1 só no --conferir desatualizado e 2 em toda outra
+# falha.
+
+set -eu
+
+MARCA='<!-- Gerado pelo agentes-globais a partir do CLAUDE.md global; não edite. -->'
+
+uso() {
+    echo "uso: agentes-globais [--conferir] [parte ...]"
+}
+
+erro() {
+    echo "agentes-globais: $1" >&2
+    exit 2
+}
+
+# Na saída, apaga a pasta de trabalho e os temporários ao lado dos destinos
+# (para não sobrar um .agentes-globais.* em ~/.codex ou em
+# ~/.cursor/rules) e leva a 2 a falha que o set -e interrompe com outro
+# código: só o --conferir desatualizado sai com 1, e quem chama não
+# confunde uma escrita que falhou com um gerado atrasado.
+tmp=
+novo_codex=
+novo_cursor=
+desatualizado=0
+limpa() {
+    st=$?
+    # O || : segura o set -e: a falha de um rm não pula o outro nem a
+    # troca do código de saída.
+    rm -rf ${tmp:+"$tmp"} || :
+    rm -f ${novo_codex:+"$novo_codex"} ${novo_cursor:+"$novo_cursor"} || :
+    if [ "$st" -ne 0 ] && [ "$st" -ne 2 ] && [ "$desatualizado" -eq 0 ]; then
+        echo "agentes-globais: falha inesperada (saída $st)" >&2
+        exit 2
+    fi
+}
+trap limpa EXIT
+
+conferir=0
+case "${1-}" in
+--conferir)
+    conferir=1
+    shift
+    ;;
+-h | --help)
+    uso
+    exit 0
+    ;;
+-*)
+    uso >&2
+    exit 2
+    ;;
+esac
+
+if [ -n "${AGENTES_GLOBAIS_BASE-}" ]; then
+    base=$AGENTES_GLOBAIS_BASE
+else
+    # O script mora em pacotes/bin/.local/bin/: três pastas acima fica
+    # pacotes/, onde está o pacote claude.
+    real=$(readlink -f "$0")
+    base=$(dirname "$real")/../../../claude/.claude/CLAUDE.md
+fi
+
+for arquivo in "$base" "$@"; do
+    if [ ! -r "$arquivo" ] || [ -d "$arquivo" ]; then
+        erro "não consigo ler $arquivo"
+    fi
+done
+
+tmp=$(mktemp -d) || erro "não consigo criar a pasta temporária"
+
+: >"$tmp/montagem"
+for arquivo in "$base" "$@"; do
+    # Pela entrada padrão, e não como argumento: o awk tomaria um nome como
+    # comecou=1 por uma atribuição.
+    awk '/^@(~\/|\/|\.\/|\.\.\/)[^[:space:]]*$/ { next }
+        !comecou && /^[[:space:]]*$/ { next }
+        { comecou = 1; print }' <"$arquivo" >"$tmp/parte" ||
+        erro "não consigo ler $arquivo"
+    if [ -s "$tmp/parte" ]; then
+        if [ -s "$tmp/montagem" ]; then
+            echo >>"$tmp/montagem"
+        fi
+        cat "$tmp/parte" >>"$tmp/montagem"
+    fi
+done
+
+{
+    printf '%s\n\n' "$MARCA"
+    cat "$tmp/montagem"
+} >"$tmp/codex"
+{
+    printf -- '---\nalwaysApply: true\n---\n\n'
+    cat "$tmp/codex"
+} >"$tmp/cursor"
+
+codex=$HOME/.codex/AGENTS.md
+cursor=$HOME/.cursor/rules/global.mdc
+
+if [ "$conferir" -eq 1 ]; then
+    falha=0
+    # falta <arquivo> — o arquivo não existe, nem como link, e a primeira
+    # pasta acima dele que existe se percorre. Numa pasta que não se
+    # percorre, ou com um link cujo alvo não se alcança, não se sabe o que
+    # há ali: é erro de leitura, e gerar de novo não resolve.
+    falta() {
+        { [ -e "$1" ] || [ -L "$1" ]; } && return 1
+        p=$(dirname "$1")
+        while [ ! -e "$p" ]; do
+            p=$(dirname "$p")
+        done
+        [ -d "$p" ] && [ -x "$p" ]
+    }
+    # O cmp sai com 1 quando os dois diferem e com 2 quando não lê um deles;
+    # o 2 só é desatualizado quando o arquivo falta. O que existe e não é
+    # arquivo comum nem se abre: um FIFO prenderia o cmp, e o post-merge
+    # com ele.
+    confere() {
+        if [ -e "$1" ] && [ ! -f "$1" ]; then
+            erro "$1 não é um arquivo comum"
+        fi
+        st=0
+        cmp -s "$1" "$2" || st=$?
+        [ "$st" -eq 0 ] && return 0
+        if [ "$st" -ne 1 ] && ! falta "$1"; then
+            erro "não consigo ler $1"
+        fi
+        echo "agentes-globais: desatualizado: $1" >&2
+        falha=1
+    }
+    confere "$codex" "$tmp/codex"
+    confere "$cursor" "$tmp/cursor"
+    if [ "$falha" -eq 1 ]; then
+        echo "agentes-globais: rode o agentes-globais com as mesmas partes para gerar de novo" >&2
+    fi
+    desatualizado=$falha
+    exit "$falha"
+fi
+
+# recusa <destino> <montagem> — a marca fica no destino na mesma linha em
+# que está na montagem dele (a 1 no Codex, a 5 no Cursor, depois do
+# frontmatter), contada da montagem para uma chave nova no frontmatter não
+# mudar a conta; a mesma linha noutro lugar não faz de um arquivo escrito à
+# mão um gerado.
+recusa() {
+    if [ -d "$1" ]; then
+        erro "$1 é uma pasta"
+    fi
+    linha=$(grep -nxF -m 1 "$MARCA" "$2" | cut -d: -f1)
+    if [ -f "$1" ] && [ ! -L "$1" ] && [ "$(sed -n "${linha}p" "$1")" != "$MARCA" ]; then
+        erro "$1 não foi gerado pelo agentes-globais; mova-o antes"
+    fi
+}
+recusa "$codex" "$tmp/codex"
+recusa "$cursor" "$tmp/cursor"
+
+# Os dois temporários se preparam antes de a primeira troca acontecer, para
+# uma falha na pasta de um não deixar o outro já trocado.
+prepara() {
+    mkdir -p "$(dirname "$1")" 2>/dev/null || erro "não consigo criar a pasta de $1"
+    mktemp "$(dirname "$1")/.agentes-globais.XXXXXX" 2>/dev/null ||
+        erro "não consigo gravar na pasta de $1"
+}
+novo_codex=$(prepara "$codex")
+novo_cursor=$(prepara "$cursor")
+cat "$tmp/codex" >"$novo_codex" || erro "não consigo gravar $novo_codex"
+cat "$tmp/cursor" >"$novo_cursor" || erro "não consigo gravar $novo_cursor"
+# As duas trocas são separadas: se a do Cursor falha depois da do Codex, o
+# Codex já está novo, e rodar de novo termina a do Cursor.
+mv -f "$novo_codex" "$codex" || erro "não consigo trocar $codex"
+mv -f "$novo_cursor" "$cursor" || erro "não consigo trocar $cursor"

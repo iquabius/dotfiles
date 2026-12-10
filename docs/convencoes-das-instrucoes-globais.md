@@ -28,7 +28,13 @@ Carregue-o antes de mudar o global ou de auditá-lo (skill
 - O Codex não tem importação. O Cursor carrega regra global de
   `~/.cursor/rules/*.mdc` com o frontmatter `alwaysApply: true`, sem
   colar nada em Settings > Rules, mas só em projeto dentro do `$HOME`
-  (teste de 2026-12-09).
+  (teste de 2026-12-09). O `agentes-globais`, do pacote `bin`, monta o
+  global para os dois, mais as partes de uma camada por cima, sem as
+  linhas de importação por caminho; o gerado fica no `$HOME`, fora do
+  git, para uma mudança aqui não pedir commit na camada, e `--conferir`
+  diz quando ele ficou para trás. O gerado leva uma marca numa linha
+  certa, e o script recusa trocar o arquivo comum sem ela ali, que pode
+  ter sido escrito à mão (decisão de 2026-12-10).
 - O global não cita nada de uma camada por cima: ele vai também à máquina
   que só tem este repositório.
 

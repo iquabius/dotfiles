@@ -306,7 +306,15 @@ mkdir -p -m 700 ~/.ssh && cd ~/.dotfiles && stow ssh
 mkdir -p ~/.local/bin && cd ~/.dotfiles && stow bin
 mkdir -p ~/.local/share && cd ~/.dotfiles && stow darkman   # (Linux)
 mkdir -p ~/.claude/hooks ~/.claude/agents && cd ~/.dotfiles && stow claude   # só sem a camada privada
+~/.local/bin/agentes-globais   # só sem a camada privada
 ```
+
+O `agentes-globais` leva as instruções globais do `CLAUDE.md` ao Codex e
+ao Cursor (a seção dele no [`pacotes/bin/readme.md`](pacotes/bin/readme.md)).
+Rode-o de novo depois de cada pull que mude o `CLAUDE.md`. Com a camada
+privada, quem o roda é ela, com a parte dela, depois de o
+`~/.codex/AGENTS.md` sair do pacote de lá: o script troca o link do stow
+por um arquivo.
 
 O `mkdir` vem antes do `stow ssh`, do `stow bin`, do `stow darkman` e do
 `stow claude`. Sem o `~/.ssh`, o Stow faz dele um symlink para dentro deste
