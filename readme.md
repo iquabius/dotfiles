@@ -288,10 +288,12 @@ olhadas: a que só mudou de arquivo no mesmo commit, por renomeação ou
 movida para outro, não conta.
 
 O `post-merge` roda o `stow -R bin`, daqui e da camada privada, depois do
-pull que muda o pacote `bin` de um dos dois, e o `skills-sync` depois do
+pull que muda o pacote `bin` de um dos dois, o `skills-sync` depois do
 pull que muda as skills, os perfis ou o próprio `skills-sync` (ver *Skills
-de agente*). O git não o chama no merge com conflito nem no pull `--rebase`
-que reaplica commits locais. Sem `~/.local/bin` ou sem o `.profile.local`,
+de agente*), e o `agentes-globais --conferir` depois do pull que muda o
+`pacotes/claude/.claude/CLAUDE.md` (com a camada privada, só avisa). O git
+não o chama no merge com conflito nem no pull `--rebase` que reaplica
+commits locais. Sem `~/.local/bin` ou sem o `.profile.local`,
 ele só avisa e pula o passo, e fora dos checkouts `~/.dotfiles` e
 `~/.dotfiles-private` (numa worktree, noutro clone), nada faz.
 
@@ -311,7 +313,8 @@ mkdir -p ~/.claude/hooks ~/.claude/agents && cd ~/.dotfiles && stow claude   # s
 
 O `agentes-globais` leva as instruções globais do `CLAUDE.md` ao Codex e
 ao Cursor (a seção dele no [`pacotes/bin/readme.md`](pacotes/bin/readme.md)).
-Rode-o de novo depois de cada pull que mude o `CLAUDE.md`. Com a camada
+Rode-o de novo quando o `post-merge` disser que o gerado ficou para trás,
+depois do pull que muda o `CLAUDE.md`. Com a camada
 privada, quem o roda é ela, com a parte dela, depois de o
 `~/.codex/AGENTS.md` sair do pacote de lá: o script troca o link do stow
 por um arquivo.

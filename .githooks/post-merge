@@ -1,6 +1,7 @@
 #!/bin/sh
 # Depois de um pull (ou merge), deixa os links do pacote bin iguais ao
-# repositório e as skills ligadas iguais ao perfil.
+# repositório e as skills ligadas iguais ao perfil, e avisa quando as
+# instruções globais do Codex e do Cursor ficaram para trás do CLAUDE.md.
 #
 # Serve aos dois repositórios: a este (~/.dotfiles) pelo core.hooksPath, e à
 # camada privada (~/.dotfiles-private) pelo post-merge de lá, que só chama
@@ -22,7 +23,7 @@
 # O git chama o post-merge depois de todo merge sem conflito, sem filtro por
 # caminho, e o resultado do skills-sync só depende de skills/, de profiles/ e
 # do próprio script (o .profile.local e o .pkgs.local não são versionados, e
-# merge não os muda). Merge que não mexeu ali sai calado.
+# merge não os muda). Merge que não mexeu ali não roda o skills-sync.
 # A comparação é do ORIG_HEAD, o HEAD de antes do merge, com a árvore de
 # trabalho, e não com o HEAD: o merge --squash deixa o HEAD onde estava e põe
 # a mudança só no índice. Sem ORIG_HEAD, ou se o diff falhar por outro motivo,
@@ -33,11 +34,12 @@
 # O merge seguinte, se não mexer nesses caminhos, não compensa um sync ou um
 # stow que não aconteceu: nem o que falhou (o aviso pede para rodá-lo à mão),
 # nem o de um merge com conflito, que o git conclui no git commit sem chamar o
-# post-merge. Nos dois casos é skills-sync, ou stow -R bin, à mão.
+# post-merge. Nos dois casos é skills-sync, stow -R bin ou agentes-globais
+# (com a parte da camada, se houver) à mão.
 #
 # Não roda no pull --rebase que reaplica commits locais (o git chama
 # post-rewrite; o que só avança o ramo chama o post-merge) nem em reset (que
-# não o chama); aí é stow -R bin e skills-sync à mão.
+# não o chama); aí é stow -R bin, skills-sync e agentes-globais à mão.
 
 repo=$(git rev-parse --show-toplevel)
 
@@ -77,6 +79,22 @@ if mudou bin pacotes/bin; then
             stow -d "$c" -t "$HOME" -R bin ||
                 echo "post-merge: stow -R bin de $c falhou (erro acima); rode-o à mão" >&2
         done
+    fi
+fi
+
+# O Codex e o Cursor leem uma montagem do CLAUDE.md global, que o
+# agentes-globais grava e que não se refaz sozinha. Sem a camada privada, o
+# --conferir diz se ela ficou para trás (e o que rodar); com ela, a montagem
+# leva a parte de lá, que este hook não conhece, e o aviso só lembra de
+# refazê-la. Só no checkout público, o único que tem este CLAUDE.md. A
+# saída do --conferir não para o hook: o skills-sync roda do mesmo jeito.
+if [ "$aqui" = "$(cd "$publico" && pwd -P)" ] &&
+    mudou pacotes/claude/.claude/CLAUDE.md; then
+    if [ -d "$privado" ]; then
+        echo "post-merge: o CLAUDE.md global mudou; monte de novo as" \
+            "instruções do Codex e do Cursor com a parte da camada privada" >&2
+    else
+        "$publico/pacotes/bin/.local/bin/agentes-globais" --conferir
     fi
 fi
 
