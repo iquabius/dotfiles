@@ -35,7 +35,7 @@ resto da raiz o Stow não liga.
 | `darkman` | `~/.config/darkman` e os scripts de transição em `~/.local/share/{light,dark}-mode.d` **(Linux)** |
 | `openwhispr` | `~/.config/autostart/openwhispr-fontconfig.desktop` e `~/.config/open-whispr/fonts.conf` **(Linux)** |
 | `bin` | `~/.local/bin/`: os comandos do repositório, listados no [`pacotes/bin/readme.md`](pacotes/bin/readme.md) |
-| `claude` | `~/.claude/settings.json`, que registra o `claude-revisao-guarda` e os hooks `WorktreeCreate` e `WorktreeRemove` e guarda o tema e os plugins que não dependem de projeto; `~/.claude/hooks/worktree-sibling-dir.sh`, que cria as worktrees das sessões, as do checkout `~/code/howdy/fundmypiggy/fundmypiggy` na pasta irmã `fundmypiggy.worktrees/` e as dos outros repositórios em `.claude/worktrees/`, e copia o que o `.worktreeinclude` nomeia e o git ignora; e `~/.claude/hooks/worktree-remove.sh`, que, quando o Claude o chama, remove a worktree e o ramo que a criação abriu, se nenhuma outra worktree o usa; e `~/.claude/agents/verificador.md`, o subagente no Sonnet que confere os fatos de mensagens de commit e de documentação fora de uma revisão, sem as ferramentas de edição (o Bash e as outras ferramentas ficam, e são as instruções dele que o mandam só ler); **só na máquina sem a camada privada**, que liga o dela |
+| `claude` | `~/.claude/CLAUDE.md`, as instruções globais dos agentes; `~/.claude/settings.json`, que registra o `claude-revisao-guarda` e os hooks `WorktreeCreate` e `WorktreeRemove` e guarda o tema e os plugins que não dependem de projeto; `~/.claude/hooks/worktree-sibling-dir.sh`, que cria as worktrees das sessões, as do checkout `~/code/howdy/fundmypiggy/fundmypiggy` na pasta irmã `fundmypiggy.worktrees/` e as dos outros repositórios em `.claude/worktrees/`, e copia o que o `.worktreeinclude` nomeia e o git ignora; e `~/.claude/hooks/worktree-remove.sh`, que, quando o Claude o chama, remove a worktree e o ramo que a criação abriu, se nenhuma outra worktree o usa; e `~/.claude/agents/verificador.md`, o subagente no Sonnet que confere os fatos de mensagens de commit e de documentação fora de uma revisão, sem as ferramentas de edição (o Bash e as outras ferramentas ficam, e são as instruções dele que o mandam só ler); **só na máquina sem a camada privada**, que liga o dela |
 
 ### O resto da raiz
 
@@ -43,6 +43,7 @@ resto da raiz o Stow não liga.
 | --- | --- |
 | `skills/` | a outra stow dir: um pacote por skill de agente, que o `skills-sync` liga (ver *Skills de agente* e o [`skills/readme.md`](skills/readme.md)) |
 | `profiles/` | os perfis de skills (`<perfil>.pkgs`), que o `skills-sync` lê |
+| `docs/` | documentos de apoio, como as convenções das instruções globais dos agentes |
 | `scripts/` | scripts do repositório que não vão para o `$HOME`, como o `testes-da-revisao`, que o `git revisao pronto` roda |
 | `tests/` | as suítes bats dos hooks `pre-commit` e `post-merge`, dos hooks `WorktreeCreate` e `WorktreeRemove` do pacote `claude`, da configuração, dos `scripts/` e do `skills-sync`; o `make check` as roda junto das `*.test.bats` de `pacotes/bin/.local/bin/` |
 | `Makefile` | o `make check`: ShellCheck e shfmt nos scripts de shell da lista `SCRIPTS`, as suítes bats e as suítes `unittest` das skills |
@@ -178,7 +179,15 @@ recebeu: sem a pasta, o Stow a ligaria inteira, e o arquivo cairia aqui
 dentro. O `agents` entra pelo mesmo motivo: o agente que o Claude Code ou o
 usuário gravar em `~/.claude/agents` iria parar aqui dentro. Na máquina com a
 camada privada, o `~/.claude/settings.json` vem do pacote dela, que registra
-também os guardas de lá, e o `claude` daqui fica sem ligar.
+também os guardas de lá, e o `claude` daqui fica sem ligar. Lá, o
+`~/.claude/CLAUDE.md` também vem da camada; para valerem as instruções
+globais dos agentes daqui, ele tem de importar o
+`pacotes/claude/.claude/CLAUDE.md`
+(`@~/.dotfiles/pacotes/claude/.claude/CLAUDE.md`) e pôr as da camada
+depois. O porquê das regras está em
+[docs/convencoes-das-instrucoes-globais.md](docs/convencoes-das-instrucoes-globais.md).
+Na máquina que já tinha o `claude` ligado antes de o `CLAUDE.md` chegar,
+`stow -R claude` o liga, se ainda não houver um `~/.claude/CLAUDE.md`.
 
 ## Skills de agente
 
