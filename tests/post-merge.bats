@@ -26,6 +26,11 @@ setup() {
 	printf '#!/bin/sh\necho chamado >>"$SYNC_LOG"\n[ -z "$SYNC_FALHA" ]\n' \
 		>up/pacotes/bin/.local/bin/skills-sync
 	chmod +x up/pacotes/bin/.local/bin/skills-sync
+	export AGENTES_LOG=$BATS_TEST_TMPDIR/agentes.log
+	unset AGENTES_FALHA
+	printf '#!/bin/sh\necho "$*" >>"$AGENTES_LOG"\n[ -z "$AGENTES_FALHA" ]\n' \
+		>up/pacotes/bin/.local/bin/agentes-globais
+	chmod +x up/pacotes/bin/.local/bin/agentes-globais
 	echo a >up/skills/a/SKILL.md
 	echo a >up/profiles/base.pkgs
 	echo texto >up/leia.org
@@ -87,6 +92,37 @@ nao_sincronizou() {
 	muda ../up skills/b/SKILL.md
 	git pull -q
 	sincronizou
+}
+
+@test "pull que muda o CLAUDE.md global, sem a camada privada, roda o agentes-globais --conferir" {
+	muda ../up pacotes/claude/.claude/CLAUDE.md
+	git pull -q
+	[ "$(cat "$AGENTES_LOG")" = "--conferir" ]
+}
+
+@test "o --conferir que acusa o gerado atrasado não impede o skills-sync" {
+	muda ../up pacotes/claude/.claude/CLAUDE.md
+	muda ../up skills/b/SKILL.md
+	AGENTES_FALHA=1 run git pull -q
+	[ "$status" -eq 0 ]
+	[ "$(cat "$AGENTES_LOG")" = "--conferir" ]
+	sincronizou
+}
+
+@test "pull que não muda o CLAUDE.md global não roda o agentes-globais" {
+	muda ../up leia.org
+	git pull -q
+	[ ! -e "$AGENTES_LOG" ]
+}
+
+@test "pull que muda o CLAUDE.md global, com a camada privada, só avisa" {
+	privado
+	cd "$HOME/.dotfiles"
+	muda ../up pacotes/claude/.claude/CLAUDE.md
+	run git pull -q
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"o CLAUDE.md global mudou"* ]]
+	[ ! -e "$AGENTES_LOG" ]
 }
 
 @test "pull que apaga uma skill roda o skills-sync" {

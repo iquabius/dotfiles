@@ -16,6 +16,8 @@ apontam para cá em vez de repeti-la.
   não diz o que o ramo traz.
 - `forca-no-patch` marca força, asserções, permissões e números num diff.
 - `condensar-transcricao` condensa transcrições do Claude Code.
+- `agentes-globais` monta as instruções globais do Codex e do Cursor a
+  partir do `CLAUDE.md` do pacote `claude`.
 - `claude-contexto-guarda`, hook do Claude Code, segura o tamanho da
   sessão: avisa a partir de 60% da janela de contexto e, aos 80%, recusa
   as ferramentas que fazem o trabalho; na sessão aberta por outra, segura
@@ -376,6 +378,47 @@ concluir e 2 por erro de leitura ou de uso, com mensagem em stderr.
 
 `condensar-transcricao.test.bats`, ao lado do script;
 `CONDENSAR_TRANSCRICAO_SCRIPT` aponta a suíte para uma cópia sabotada.
+
+## agentes-globais
+
+Monta as instruções globais do Codex e do Cursor, que não leem o
+`CLAUDE.md` global do Claude Code nem resolvem as importações dele.
+
+```sh
+agentes-globais [--conferir] [parte ...]
+```
+
+A montagem é o `pacotes/claude/.claude/CLAUDE.md`, achado pelo caminho real
+do script, seguido de cada parte, na ordem dos argumentos, com uma linha
+vazia entre elas. De cada uma saem as linhas que começam, na primeira
+coluna, por uma importação por caminho (`@~/`, `@/`, `@./`, `@../`) e não
+têm espaço, e as linhas em branco do começo; a que fica vazia não entra.
+Grava a montagem, com uma marca de gerado na primeira linha do texto, em
+`~/.codex/AGENTS.md` e, depois do frontmatter `alwaysApply: true`, em
+`~/.cursor/rules/global.mdc`, os dois legíveis só pelo dono. Recusa, sem
+gravar nenhum dos dois, o destino que é uma pasta, o arquivo comum sem a
+marca na linha dela (a primeira do Codex, a quinta do Cursor), que pode
+ter sido escrito à mão, e a pasta de destino que não se cria ou onde não
+se grava. Os dois temporários se preparam antes da primeira troca, e cada
+um entra no lugar por `mv`, que troca também um link simbólico antigo
+para um arquivo sem escrever no alvo dele; as duas trocas são separadas,
+e a falha na do Cursor, depois da do Codex, se termina rodando de novo
+depois de resolvida a causa.
+O Cursor só carrega a regra global em projeto dentro do `$HOME`.
+Com `--conferir`, só compara e deixa os dois como estão: sai com 1 se
+algum dos dois falta ou difere da montagem e nenhum dá erro, dizendo qual
+em stderr. É erro, e não falta, o gerado que existe e não é arquivo comum
+(um FIFO prenderia a comparação) ou não se lê, o link cujo alvo não se
+alcança e o caminho que passa por algo que não é uma pasta que se
+percorre. Sai com 0 ao concluir, 1 só no `--conferir` desatualizado e 2
+em toda outra falha, e a saída tenta apagar os temporários ao lado dos
+destinos.
+Sem parte, serve à máquina que só tem este repositório; uma camada por
+cima passa a parte dela.
+
+`agentes-globais.test.bats`, ao lado do script; `AGENTES_GLOBAIS_BASE` troca
+o `CLAUDE.md` de partida, e `AGENTES_GLOBAIS_SCRIPT` aponta a suíte para uma
+cópia sabotada.
 
 ## claude-contexto-guarda
 

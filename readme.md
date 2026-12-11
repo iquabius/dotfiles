@@ -35,7 +35,7 @@ resto da raiz o Stow não liga.
 | `darkman` | `~/.config/darkman` e os scripts de transição em `~/.local/share/{light,dark}-mode.d` **(Linux)** |
 | `openwhispr` | `~/.config/autostart/openwhispr-fontconfig.desktop` e `~/.config/open-whispr/fonts.conf` **(Linux)** |
 | `bin` | `~/.local/bin/`: os comandos do repositório, listados no [`pacotes/bin/readme.md`](pacotes/bin/readme.md) |
-| `claude` | `~/.claude/settings.json`, que registra o `claude-revisao-guarda`, o `claude-contexto-guarda` e os hooks `WorktreeCreate` e `WorktreeRemove` e guarda o tema e os plugins que não dependem de projeto e os padrões da sessão (o Opus, pelo apelido `opus`, com esforço médio, e a compactação automática perto de 666 mil tokens, no `autoCompactWindow`), com a linha de status do `claude-statusline`, que avisa quando a sessão sai do Opus ou do esforço médio ou alto; `~/.claude/hooks/worktree-sibling-dir.sh`, que cria as worktrees das sessões, as do checkout `~/code/howdy/fundmypiggy/fundmypiggy` na pasta irmã `fundmypiggy.worktrees/` e as dos outros repositórios em `.claude/worktrees/`, e copia o que o `.worktreeinclude` nomeia e o git ignora; e `~/.claude/hooks/worktree-remove.sh`, que, quando o Claude o chama, remove a worktree e o ramo que a criação abriu, se nenhuma outra worktree o usa; e `~/.claude/agents/verificador.md`, o subagente no Sonnet que confere os fatos de mensagens de commit e de documentação fora de uma revisão, sem as ferramentas de edição (o Bash e as outras ferramentas ficam, e são as instruções dele que o mandam só ler); **só na máquina sem a camada privada**, que liga o dela |
+| `claude` | `~/.claude/CLAUDE.md`, as instruções globais dos agentes; `~/.claude/settings.json`, que registra o `claude-revisao-guarda`, o `claude-contexto-guarda` e os hooks `WorktreeCreate` e `WorktreeRemove` e guarda o tema e os plugins que não dependem de projeto e os padrões da sessão (o Opus, pelo apelido `opus`, com esforço médio, e a compactação automática perto de 666 mil tokens, no `autoCompactWindow`), com a linha de status do `claude-statusline`, que avisa quando a sessão sai do Opus ou do esforço médio ou alto; `~/.claude/hooks/worktree-sibling-dir.sh`, que cria as worktrees das sessões, as do checkout `~/code/howdy/fundmypiggy/fundmypiggy` na pasta irmã `fundmypiggy.worktrees/` e as dos outros repositórios em `.claude/worktrees/`, e copia o que o `.worktreeinclude` nomeia e o git ignora; e `~/.claude/hooks/worktree-remove.sh`, que, quando o Claude o chama, remove a worktree e o ramo que a criação abriu, se nenhuma outra worktree o usa; e `~/.claude/agents/verificador.md`, o subagente no Sonnet que confere os fatos de mensagens de commit e de documentação fora de uma revisão, sem as ferramentas de edição (o Bash e as outras ferramentas ficam, e são as instruções dele que o mandam só ler); **só na máquina sem a camada privada**, que liga o dela |
 | `codex` | `~/.codex/hooks.json`, que liga no Bash do Codex o `codex-revisao-guarda`, o `claude-revisao-guarda` traduzido para a recusa do Codex; **só na máquina sem a camada privada**, que liga o dela |
 
 ### O resto da raiz
@@ -44,6 +44,7 @@ resto da raiz o Stow não liga.
 | --- | --- |
 | `skills/` | a outra stow dir: um pacote por skill de agente, que o `skills-sync` liga (ver *Skills de agente* e o [`skills/readme.md`](skills/readme.md)) |
 | `profiles/` | os perfis de skills (`<perfil>.pkgs`), que o `skills-sync` lê |
+| `docs/` | documentos de apoio, como as convenções das instruções globais dos agentes |
 | `scripts/` | scripts do repositório que não vão para o `$HOME`, como o `testes-da-revisao`, que o `git revisao pronto` roda |
 | `tests/` | as suítes bats dos hooks `pre-commit` e `post-merge`, dos hooks `WorktreeCreate` e `WorktreeRemove` do pacote `claude`, do pacote `asdf`, da configuração, dos `scripts/` e do `skills-sync`; o `make check` as roda junto das `*.test.bats` e das `*.test.py` de `pacotes/bin/.local/bin/` |
 | `Makefile` | o `make check`: ShellCheck e shfmt nos scripts de shell da lista `SCRIPTS`, as suítes bats, as suítes Python dos scripts do `bin` (`*.test.py`) e as suítes `unittest` das skills |
@@ -179,7 +180,15 @@ recebeu: sem a pasta, o Stow a ligaria inteira, e o arquivo cairia aqui
 dentro. O `agents` entra pelo mesmo motivo: o agente que o Claude Code ou o
 usuário gravar em `~/.claude/agents` iria parar aqui dentro. Na máquina com a
 camada privada, o `~/.claude/settings.json` vem do pacote dela, que registra
-também os guardas de lá, e o `claude` daqui fica sem ligar.
+também os guardas de lá, e o `claude` daqui fica sem ligar. Lá, o
+`~/.claude/CLAUDE.md` também vem da camada; para valerem as instruções
+globais dos agentes daqui, ele tem de importar o
+`pacotes/claude/.claude/CLAUDE.md`
+(`@~/.dotfiles/pacotes/claude/.claude/CLAUDE.md`) e pôr as da camada
+depois. O porquê das regras está em
+[docs/convencoes-das-instrucoes-globais.md](docs/convencoes-das-instrucoes-globais.md).
+Na máquina que já tinha o `claude` ligado antes de o `CLAUDE.md` chegar,
+`stow -R claude` o liga, se ainda não houver um `~/.claude/CLAUDE.md`.
 
 O pacote `codex` segue a mesma regra: o `mkdir -p ~/.codex` vem antes do
 `stow codex`, porque sem a pasta o Codex gravaria a sessão, o estado e as
@@ -285,10 +294,12 @@ olhadas: a que só mudou de arquivo no mesmo commit, por renomeação ou
 movida para outro, não conta.
 
 O `post-merge` roda o `stow -R bin`, daqui e da camada privada, depois do
-pull que muda o pacote `bin` de um dos dois, e o `skills-sync` depois do
+pull que muda o pacote `bin` de um dos dois, o `skills-sync` depois do
 pull que muda as skills, os perfis ou o próprio `skills-sync` (ver *Skills
-de agente*). O git não o chama no merge com conflito nem no pull `--rebase`
-que reaplica commits locais. Sem `~/.local/bin` ou sem o `.profile.local`,
+de agente*), e o `agentes-globais --conferir` depois do pull que muda o
+`pacotes/claude/.claude/CLAUDE.md` (com a camada privada, só avisa). O git
+não o chama no merge com conflito nem no pull `--rebase` que reaplica
+commits locais. Sem `~/.local/bin` ou sem o `.profile.local`,
 ele só avisa e pula o passo, e fora dos checkouts `~/.dotfiles` e
 `~/.dotfiles-private` (numa worktree, noutro clone), nada faz.
 
@@ -304,7 +315,16 @@ mkdir -p ~/.local/bin && cd ~/.dotfiles && stow bin
 mkdir -p ~/.local/share && cd ~/.dotfiles && stow darkman   # (Linux)
 mkdir -p ~/.claude/hooks ~/.claude/agents && cd ~/.dotfiles && stow claude   # só sem a camada privada
 mkdir -p ~/.codex && cd ~/.dotfiles && stow codex   # só sem a camada privada
+~/.local/bin/agentes-globais   # só sem a camada privada
 ```
+
+O `agentes-globais` leva as instruções globais do `CLAUDE.md` ao Codex e
+ao Cursor (a seção dele no [`pacotes/bin/readme.md`](pacotes/bin/readme.md)).
+Rode-o de novo quando o `post-merge` disser que o gerado ficou para trás,
+depois do pull que muda o `CLAUDE.md`. Com a camada
+privada, quem o roda é ela, com a parte dela, depois de o
+`~/.codex/AGENTS.md` sair do pacote de lá: o script troca o link do stow
+por um arquivo.
 
 O `mkdir` vem antes do `stow ssh`, do `stow bin`, do `stow darkman`, do
 `stow claude` e do `stow codex`. Sem o `~/.ssh`, o Stow faz dele um symlink para dentro deste
