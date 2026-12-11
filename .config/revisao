@@ -20,3 +20,4 @@ pacotes/git/.gitconfig
 pacotes/asdf/.bash_profile
 pacotes/asdf/.local/bin/
 pacotes/claude/
+pacotes/codex/

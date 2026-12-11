@@ -36,6 +36,7 @@ resto da raiz o Stow não liga.
 | `openwhispr` | `~/.config/autostart/openwhispr-fontconfig.desktop` e `~/.config/open-whispr/fonts.conf` **(Linux)** |
 | `bin` | `~/.local/bin/`: os comandos do repositório, listados no [`pacotes/bin/readme.md`](pacotes/bin/readme.md) |
 | `claude` | `~/.claude/settings.json`, que registra o `claude-revisao-guarda`, o `claude-contexto-guarda` e os hooks `WorktreeCreate` e `WorktreeRemove` e guarda o tema e os plugins que não dependem de projeto e os padrões da sessão (o Opus, pelo apelido `opus`, com esforço médio, e a compactação automática perto de 666 mil tokens, no `autoCompactWindow`), com a linha de status do `claude-statusline`, que avisa quando a sessão sai do Opus ou do esforço médio ou alto; `~/.claude/hooks/worktree-sibling-dir.sh`, que cria as worktrees das sessões, as do checkout `~/code/howdy/fundmypiggy/fundmypiggy` na pasta irmã `fundmypiggy.worktrees/` e as dos outros repositórios em `.claude/worktrees/`, e copia o que o `.worktreeinclude` nomeia e o git ignora; e `~/.claude/hooks/worktree-remove.sh`, que, quando o Claude o chama, remove a worktree e o ramo que a criação abriu, se nenhuma outra worktree o usa; e `~/.claude/agents/verificador.md`, o subagente no Sonnet que confere os fatos de mensagens de commit e de documentação fora de uma revisão, sem as ferramentas de edição (o Bash e as outras ferramentas ficam, e são as instruções dele que o mandam só ler); **só na máquina sem a camada privada**, que liga o dela |
+| `codex` | `~/.codex/hooks.json`, que liga no Bash do Codex o `codex-revisao-guarda`, o `claude-revisao-guarda` traduzido para a recusa do Codex; **só na máquina sem a camada privada**, que liga o dela |
 
 ### O resto da raiz
 
@@ -180,6 +181,11 @@ usuário gravar em `~/.claude/agents` iria parar aqui dentro. Na máquina com a
 camada privada, o `~/.claude/settings.json` vem do pacote dela, que registra
 também os guardas de lá, e o `claude` daqui fica sem ligar.
 
+O pacote `codex` segue a mesma regra: o `mkdir -p ~/.codex` vem antes do
+`stow codex`, porque sem a pasta o Codex gravaria a sessão, o estado e as
+credenciais aqui dentro, e na máquina com a camada privada o
+`~/.codex/hooks.json` vem do pacote dela.
+
 ## Skills de agente
 
 As skills de agente (Claude Code, Codex, Cursor) vêm de dois repositórios:
@@ -297,14 +303,16 @@ mkdir -p -m 700 ~/.ssh && cd ~/.dotfiles && stow ssh
 mkdir -p ~/.local/bin && cd ~/.dotfiles && stow bin
 mkdir -p ~/.local/share && cd ~/.dotfiles && stow darkman   # (Linux)
 mkdir -p ~/.claude/hooks ~/.claude/agents && cd ~/.dotfiles && stow claude   # só sem a camada privada
+mkdir -p ~/.codex && cd ~/.dotfiles && stow codex   # só sem a camada privada
 ```
 
-O `mkdir` vem antes do `stow ssh`, do `stow bin`, do `stow darkman` e do
-`stow claude`. Sem o `~/.ssh`, o Stow faz dele um symlink para dentro deste
+O `mkdir` vem antes do `stow ssh`, do `stow bin`, do `stow darkman`, do
+`stow claude` e do `stow codex`. Sem o `~/.ssh`, o Stow faz dele um symlink para dentro deste
 repo, e as chaves e o `known_hosts` que se gravassem ali cairiam aqui dentro;
 sem o `~/.local/share`, cairia aqui o que os programas gravam nele. O darkman
-ainda pede a localização (ver *Avisos por pacote*). O `claude` só se liga
-na máquina sem a camada privada (ver *Avisos por pacote*).
+ainda pede a localização (ver *Avisos por pacote*). O `claude` e o
+`codex` só se ligam na máquina sem a camada privada (ver *Avisos por
+pacote*).
 
 Os editores exigem `--no-folding`. Sem ele, numa máquina onde
 `~/.config/Code` (ou `Cursor`) ainda não existe, o Stow cria o diretório

@@ -32,8 +32,9 @@ mais se apoia, é rascunho, e a história dele se condensa antes do merge
    <arquivos>`, e `rm` no arquivo novo); o que tem também mudança de
    outra sessão ou do autor fica, e o agente pergunta ao autor. Uma
    tarefa por ramo, com um nome que a diga, de horas a dois dias. O
-   `claude-revisao-guarda` recusa ao Claude e, quando o adaptador da
-   camada privada está instalado e aceito, ao Codex as formas diretas
+   `claude-revisao-guarda` recusa ao Claude e, quando o hook do Codex
+   (pacote `codex` ou camada privada) está instalado e aceito, ao Codex
+   as formas diretas
    de tirar do `main` o HEAD de um checkout principal
    (seção *Portões*).
 2. **Primeira versão commitada** assim que funciona, rodada pelo caminho
@@ -121,8 +122,10 @@ reescrever é o passo 5, e nenhum commit `fixup!` chega ao `main`.
   "Junta o ramo <ramo>:" antigo) que não diz o que o ramo traz.
 - **Guarda de revisão** (`claude-revisao-guarda`, no
   `~/.claude/settings.json` pelo pacote `claude` ou pelo da camada
-  privada). No Codex Desktop, o adaptador privado entrega o evento Bash
-  com o identificador do turno e interpreta a decisão do guarda. O guarda
+  privada). No Codex, o `codex-revisao-guarda`, que o
+  `~/.codex/hooks.json` do pacote `codex` chama (na camada privada, o
+  adaptador dela), entrega ao guarda o evento Bash com o identificador
+  do turno e traduz a decisão dele para a recusa do Codex. O guarda
   recusa as formas diretas de pular os hooks (`git
   commit --no-verify` ou `-n`, `git push`, `merge` ou `pull` com
   `--no-verify`, também num alias gravado, mexer em `core.hooksPath`,

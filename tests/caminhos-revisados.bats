@@ -32,3 +32,7 @@ coberto() {
 @test "o settings.json do pacote claude, que registra o guarda, é caminho revisado" {
 	coberto pacotes/claude/.claude/settings.json
 }
+
+@test "o hooks.json do pacote codex, que liga o guarda no Codex, é caminho revisado" {
+	coberto pacotes/codex/.codex/hooks.json
+}

@@ -10,7 +10,7 @@ apontam para cá em vez de repeti-la.
   revisão e merge: o primeiro pelos hooks do git, o segundo como hook do
   Claude Code que recusa pular os hooks do git e tirar do ramo principal
   o HEAD do checkout principal, entre outras coisas (a lista inteira está
-  na seção dele).
+  na seção dele); o `codex-revisao-guarda` leva o segundo ao Codex.
 - `git-assunto-merge` recusa, no commit de merge, o assunto que o git
   escreve sozinho e o "Mescla o ramo" (ou o "Junta o ramo" antigo) que
   não diz o que o ramo traz.
@@ -31,7 +31,8 @@ ficam fora do `~/.local/bin` pelo `.stow-local-ignore`.
 
 Código só chega ao `main` (ou `master`) de um ramo revisado com a skill
 `revisao-rigorosa`. O ciclo inteiro, de ramo a merge, está no
-[AGENTS.md](../../AGENTS.md); a decisão é de 2026-10-07. Duas peças o guardam.
+[AGENTS.md](../../AGENTS.md); a decisão é de 2026-10-07. Duas peças o
+guardam, e o `codex-revisao-guarda` leva a segunda ao Codex.
 
 ### git-revisao
 
@@ -289,6 +290,20 @@ subshell, que ele lê como se valesse para os comandos de fora (`(cd x);
 git switch -c y`), e o alias de um `-c alias.<nome>=`, que ele confere no
 diretório do comando, sem os `-C` do git que o chama.
 
+### codex-revisao-guarda
+
+O mesmo guarda no Codex, que o `~/.codex/hooks.json` do pacote `codex`
+chama no `PreToolUse` do Bash. O `claude-revisao-guarda` já reconhece a
+entrada do Codex pelo `turn_id`, mas responde no formato do Claude Code;
+este script lhe passa a entrada e traduz a resposta: quando o guarda
+recusa o comando, o script sai com 2, com o motivo no stderr, e,
+quando o guarda pede o aprovo, também sai com 2, porque o Codex não
+abre o diálogo do Claude, com o aviso de que o usuário pode rodar o
+comando no terminal. Acha o guarda ao lado
+de si, pelo caminho real do link de `~/.local/bin`. Na falha (entrada
+que não é JSON, guarda ausente, resposta que não se entende), recusa: o
+guarda segura a revisão, e calar seria abrir a porta.
+
 ### Testes
 
 `git-revisao.test.bats` e `claude-revisao-guarda.test.bats`, ao lado dos
@@ -296,7 +311,10 @@ scripts. A primeira cria repositórios e remotos descartáveis, com os hooks
 no `.git/hooks` de cada um; a segunda manda comandos ao hook e, para a
 regra do checkout principal, cria um repositório com uma worktree.
 `GIT_REVISAO_SCRIPT` e `CLAUDE_REVISAO_GUARDA_SCRIPT` apontam a suíte para
-uma cópia sabotada.
+uma cópia sabotada. `codex-revisao-guarda.test.py`, que roda com `python3
+-B`, manda ao adaptador a entrada do Codex e confere o `hooks.json` do
+pacote `codex`; `CODEX_REVISAO_GUARDA_SCRIPT` a aponta para a cópia
+sabotada, numa pasta com um link para o `claude-revisao-guarda`.
 
 ## git-assunto-merge
 

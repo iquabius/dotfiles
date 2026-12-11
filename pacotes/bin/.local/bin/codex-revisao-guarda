@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""codex-revisao-guarda — o claude-revisao-guarda como hook PreToolUse do
+Codex.
+
+O claude-revisao-guarda já reconhece a entrada do Codex (o turn_id) e o
+CODEX_THREAD_ID, mas responde no formato do Claude Code: um JSON no
+stdout com a permissionDecision "deny" ou "ask". O Codex recusa a
+ferramenta pela saída 2, com o motivo no stderr, e não abre o diálogo de
+confirmação do Claude. Este script passa a entrada ao guarda, que mora
+ao lado dele (resolvido o link de ~/.local/bin), e traduz a resposta:
+
+- nada no stdout: o comando passa, com a saída 0;
+- "deny": a saída 2, com o motivo;
+- "ask": também a saída 2, com o motivo e o aviso de que o usuário pode
+  rodar o comando no terminal.
+
+O guarda só confere o Bash e passa calado com outra ferramenta. Na falha (a entrada
+que não é JSON, o guarda que não está ao lado, a resposta que não se
+entende), a ferramenta é recusada: o guarda segura a revisão, e calar
+nele seria abrir a porta.
+
+Liga-se no ~/.codex/hooks.json do pacote codex, no PreToolUse do Bash.
+"""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def recusa(motivo):
+    print(motivo, file=sys.stderr)
+    return 2
+
+
+def main():
+    dados = json.load(sys.stdin)
+    guarda = Path(__file__).resolve().with_name("claude-revisao-guarda")
+    p = subprocess.run([str(guarda)], input=json.dumps(dados),
+                       capture_output=True, text=True, check=True)
+    if not p.stdout.strip():
+        return 0
+    saida = json.loads(p.stdout)["hookSpecificOutput"]
+    motivo = saida["permissionDecisionReason"]
+    if saida["permissionDecision"] == "ask":
+        return recusa(motivo + " O Codex não abre o diálogo de confirmação "
+                      "do Claude. O usuário pode rodar o comando no terminal.")
+    if saida["permissionDecision"] != "deny":
+        raise ValueError("decisão desconhecida")
+    return recusa(motivo)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError, TypeError,
+            subprocess.SubprocessError) as e:
+        sys.exit(recusa("O Codex não pôde conferir esta ação no guarda "
+                        f"de revisão ({type(e).__name__})."))
