@@ -11,9 +11,10 @@ apontam para cá em vez de repeti-la.
   Claude Code que recusa pular os hooks do git e tirar do ramo principal
   o HEAD do checkout principal, entre outras coisas (a lista inteira está
   na seção dele); o `codex-revisao-guarda` leva o segundo ao Codex.
-- `git-assunto-merge` recusa, no commit de merge, o assunto que o git
-  escreve sozinho e o "Mescla o ramo" (ou o "Junta o ramo" antigo) que
-  não diz o que o ramo traz.
+- `git-assunto-merge` recusa, mesmo fora de um merge, o "Merge branch
+  '<ramo>'" que o git escreve sozinho e o "Mescla o ramo" (ou o "Junta o
+  ramo" antigo) com o resumo vazio ou com o marcador `<o que o ramo
+  traz>`.
 - `forca-no-patch` marca força, asserções, permissões e números num diff.
 - `condensar-transcricao` condensa transcrições do Claude Code.
 - `agentes-globais` monta as instruções globais do Codex e do Cursor a
@@ -329,7 +330,8 @@ O pacote `git` liga o hook global `commit-msg` (`[hook "assunto-merge"]`,
 git 2.54 ou mais novo), que o git chama no `git commit` e no `git merge`.
 Ele recusa o assunto "Merge branch '<ramo>'", com ou sem " into <ramo>", que
 o git escreve quando o merge vem sem `-m`, e o "Mescla o ramo <ramo>:" (ou o
-"Junta o ramo <ramo>:" antigo) que não diz o que o ramo traz. O merge
+"Junta o ramo <ramo>:" antigo) com o resumo vazio ou com o marcador `<o que
+o ramo traz>`; o resumo escrito ele não julga. O merge
 recusado pelo "Merge branch" fica por concluir, e a recusa dá o `git commit
 -m "Mescla o ramo <ramo>: <o que o ramo traz>"` que o conclui; no `git
 commit --amend` de um merge já feito (sem `MERGE_HEAD`), dá o `git commit

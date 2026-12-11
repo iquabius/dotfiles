@@ -118,9 +118,10 @@ reescrever é o passo 5, e nenhum commit `fixup!` chega ao `main`.
   `.githooks/pre-commit` deste repositório continua recusando caminho
   absoluto de home nas linhas novas.
 - **commit-msg** (`git-assunto-merge`, hook global do pacote `git`):
-  recusa no commit de merge o assunto "Merge branch '<ramo>'", que o git
-  escreve quando o merge vem sem `-m`, e o "Mescla o ramo <ramo>:" (ou o
-  "Junta o ramo <ramo>:" antigo) que não diz o que o ramo traz.
+  recusa, mesmo fora de um merge, o assunto "Merge branch '<ramo>'",
+  que o git escreve quando o merge vem sem `-m`, e o "Mescla o ramo
+  <ramo>:" (ou o "Junta o ramo <ramo>:" antigo) com o resumo vazio ou
+  com o marcador `<o que o ramo traz>`.
 - **Guarda de revisão** (`claude-revisao-guarda`, no
   `~/.claude/settings.json` pelo pacote `claude` ou pelo da camada
   privada). No Codex, o `codex-revisao-guarda`, que o
