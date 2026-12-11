@@ -41,7 +41,8 @@ guardam, e o `codex-revisao-guarda` leva a segunda ao Codex.
 
 Vale no repositório que lista os caminhos de código em `.config/revisao`, um
 pathspec do git por linha (`#` comenta; diretório com curinga termina em
-`/*`), e ali declara, numa linha `teste: <comando>`, o teste do `pronto`.
+`/*`), e ali pode declarar, numa linha `teste: <comando>`, o teste do
+`pronto`.
 Repositório sem o arquivo fica de fora. A própria lista está nela, para que
 estreitá-la também passe pela revisão; e o pre-push conta como código o que
 a lista do remoto ou a da ponta conta, cada uma sozinha, para que um push
