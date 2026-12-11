@@ -439,6 +439,12 @@ class Guarda(unittest.TestCase):
         self.estado_limpo()
         self.assertIsNotNone(self.parada())
 
+    def test_o_wrap_up_que_voltou_com_erro_nao_e_fim(self):
+        # O wrap_up recusado não fechou o turno: o turno segue, e o fim é o
+        # do wrap_up seguinte, se houver.
+        self.escreve(retrato(), pedido(), fecho(), resultado("toolu_w", True))
+        self.assertIsNone(self.parada())
+
     def test_a_razao_diz_as_saidas_antes_da_ordem(self):
         # Quem lê de cima para baixo vê antes quando não mandar: o fim ou a
         # nota já relatados, e a dúvida, que se pergunta ao autor.

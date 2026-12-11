@@ -47,7 +47,8 @@ pede.
   escrever o repasse e parar não faz a origem agir (correção do autor
   de 2026-11-16). Segura também, uma vez por chamada, o turno que fecha
   o pedido pelo wrap_up sem ask sem um SendMessage à origem desde o
-  começo do pedido (decisão do autor de 2026-11-17); o wrap_up que
+  começo do pedido (decisão do autor de 2026-11-17); o wrap_up que volta
+  com erro não fechou o turno e não conta; o wrap_up que
   pergunta algo ao autor não fecha o pedido e, se volta sem erro,
   depois do fim, no mesmo turno, o desfaz. Um relato por pedido
   (decisão do autor de 2026-11-17): o pedido começa no turno aberto pelo
@@ -443,7 +444,7 @@ def aviso_pendente(transcricao, total):
         elif tipo == "nota" and evento[1] not in falhas:
             pendente = {"origem": origem, "tipo": "nota", "id": evento[1],
                         "caminho": evento[2], "pct": evento[3], "turno": turno}
-        elif (tipo == "fim" and not avisou_no_pedido
+        elif (tipo == "fim" and evento[1] not in falhas and not avisou_no_pedido
               and not (pendente and pendente.get("turno") == turno)):
             pendente = {"origem": origem, "tipo": "fim", "id": evento[1]}
     return pendente
