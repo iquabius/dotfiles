@@ -1,11 +1,13 @@
 #!/usr/bin/env bats
 # Testes do .stowrc da raiz, que deixa o stow rodado ali achar os pacotes
-# em pacotes/ e ligá-los no $HOME sem opção na linha de comando.
+# em pacotes/ e ligá-los no $HOME sem opção na linha de comando, e do
+# .stow-local-ignore do pacote bin, que deixa as suítes fora do ~/.local/bin.
 #
 # Cada teste copia o .stowrc para uma raiz de brinquedo em $BATS_TEST_TMPDIR,
-# com um pacote p em pacotes/, e roda ali o stow com um $HOME descartável,
-# que não tem .stowrc próprio: o stow -n, que só diz o que faria, ou o
-# stow de verdade, que liga o pacote nesse $HOME.
+# com um pacote em pacotes/ (p, ou o bin com o .stow-local-ignore dele no
+# último caso), e roda ali o stow com um $HOME descartável, que não tem
+# .stowrc próprio: o stow -n, que só diz o que faria, ou o stow de
+# verdade, que liga o pacote nesse $HOME.
 
 # STOWRC troca o arquivo testado (útil para conferir, com uma cópia
 # sabotada, que o teste de fato pega a falha).
@@ -41,4 +43,18 @@ setup() {
 	run stow p
 	[ "$status" -eq 0 ]
 	[ "$(readlink "$HOME/.arq")" = ../raiz/pacotes/p/.arq ]
+}
+
+# BIN_IGNORE troca o .stow-local-ignore do pacote bin, para a cópia
+# sabotada.
+@test "o pacote bin liga o script, e não as suítes nem o cache do Python" {
+	b=$RAIZ/pacotes/bin
+	mkdir -p "$HOME/.local/bin" "$b/.local/bin/__pycache__"
+	cp "${BIN_IGNORE:-$BATS_TEST_DIRNAME/../pacotes/bin/.stow-local-ignore}" "$b/.stow-local-ignore"
+	for f in s s.test.bats s.test.py __pycache__/s.cpython-313.pyc; do
+		echo x >"$b/.local/bin/$f"
+	done
+	run stow bin
+	[ "$status" -eq 0 ]
+	[ "$(cd "$HOME/.local/bin" && ls -A)" = s ]
 }

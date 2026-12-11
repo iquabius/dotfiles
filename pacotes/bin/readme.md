@@ -17,8 +17,8 @@ apontam para cá em vez de repeti-la.
 - `forca-no-patch` marca força, asserções, permissões e números num diff.
 - `condensar-transcricao` condensa transcrições do Claude Code.
 
-Este arquivo e os testes (`*.test.bats`) ficam fora do `~/.local/bin`
-pelo `.stow-local-ignore`.
+Este arquivo, os testes (`*.test.bats` e `*.test.py`) e o `__pycache__`
+ficam fora do `~/.local/bin` pelo `.stow-local-ignore`.
 
 ## git-revisao e claude-revisao-guarda
 

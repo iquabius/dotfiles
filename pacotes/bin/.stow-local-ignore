@@ -3,3 +3,5 @@
 # ancora cada padrão no nome inteiro, daí o .* no começo.
 ^/readme.*
 .*\.test\.bats
+.*\.test\.py
+__pycache__
