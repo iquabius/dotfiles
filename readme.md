@@ -255,7 +255,7 @@ brew install git stow gh
 está tudo no repositório OSS — sem Homebrew, sem repo de terceiro:
 
 ```bash
-sudo zypper install -y stow fish tmux git-delta starship zoxide fzf gh yt-dlp
+sudo zypper install -y stow fish tmux git-delta starship zoxide fzf gh yt-dlp jq
 ```
 
 Em Debian/Ubuntu e Fedora os nomes são quase os mesmos; a exceção é o `delta`,
