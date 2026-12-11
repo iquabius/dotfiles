@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Linha de status do Claude Code: o modelo e o esforço da sessão.
+
+O Claude Code passa no stdin um JSON com model.id, model.display_name e,
+quando o modelo tem esforço, effort.level. O padrão das sessões é o Opus
+com esforço médio (decisão de 2026-11-02, o model e o effortLevel do
+settings.json do pacote claude), e o alto vale para o trabalho que pede
+mais; outro modelo na sessão principal ou outro esforço (o baixo, que
+perde qualidade, e os acima do alto) ganha o aviso "fora do padrão", em
+amarelo. Em 2026-10-24 e 2026-10-25, outro modelo ficou selecionado
+sem ninguém notar por dois dias.
+
+Liga-se no settings.json do pacote claude:
+    "statusLine": {"type": "command", "command": "$HOME/.local/bin/claude-statusline"}
+"""
+import json
+import sys
+
+ESFORCO = {"low": "baixo", "medium": "médio", "high": "alto",
+           "xhigh": "muito alto", "max": "máximo"}
+ESFORCO_NO_PADRAO = {"medium", "high"}
+AMARELO, FIM = "\033[33m", "\033[0m"
+
+
+def main():
+    try:
+        d = json.load(sys.stdin)
+    except ValueError:
+        print("?")
+        return 0
+    modelo = d.get("model") or {}
+    nome = modelo.get("display_name") or modelo.get("id") or "?"
+    partes = [nome]
+    nivel = (d.get("effort") or {}).get("level")
+    if nivel:
+        partes.append(f"esforço {ESFORCO.get(nivel, nivel)}")
+    texto = " · ".join(partes)
+    fora = "opus" not in (modelo.get("id") or "") or (nivel and nivel not in ESFORCO_NO_PADRAO)
+    if fora:
+        texto = f"{AMARELO}{texto} · fora do padrão{FIM}"
+    print(texto)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

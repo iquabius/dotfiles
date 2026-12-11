@@ -55,6 +55,16 @@ print(" ".join(faltam))' "$PACOTE"
 	[ -x "$BATS_TEST_DIRNAME/../pacotes/bin/.local/bin/claude-contexto-guarda" ]
 }
 
+@test "a linha de status é o claude-statusline do pacote bin" {
+	run python3 -c '
+import json, sys
+s = json.load(open(sys.argv[1])).get("statusLine") or {}
+print(s.get("type"), s.get("command"))' "$PACOTE"
+	[ "$status" -eq 0 ]
+	[ "$output" = 'command $HOME/.local/bin/claude-statusline' ]
+	[ -x "$BATS_TEST_DIRNAME/../pacotes/bin/.local/bin/claude-statusline" ]
+}
+
 @test "o pacote fixa o modelo, o esforço e a janela da compactação" {
 	run python3 -c '
 import json, sys

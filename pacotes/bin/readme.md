@@ -20,6 +20,9 @@ apontam para cá em vez de repeti-la.
   sessão: avisa a partir de 60% da janela de contexto e, aos 80%, recusa
   as ferramentas que fazem o trabalho; na sessão aberta por outra, segura
   a parada sem o `SendMessage` à de origem.
+- `claude-statusline`, a linha de status do Claude Code, mostra o modelo
+  e o esforço da sessão e avisa, em amarelo, quando o modelo não é o
+  Opus ou o esforço não é o médio nem o alto.
 
 Este arquivo, os testes (`*.test.bats` e `*.test.py`) e o `__pycache__`
 ficam fora do `~/.local/bin` pelo `.stow-local-ignore`.
@@ -385,3 +388,18 @@ não vê.
 `claude-contexto-guarda.test.py`, ao lado do script, roda com `python3
 -B`; `CLAUDE_CONTEXTO_GUARDA_SCRIPT` aponta a suíte para uma cópia
 sabotada.
+
+## claude-statusline
+
+A linha de status do Claude Code, que o `statusLine` do `settings.json`
+do pacote `claude` chama. Mostra o modelo e o esforço da sessão (o nome
+que o Claude Code dá ao modelo, seguido de "· esforço médio") e, em
+amarelo, com "fora do padrão", um modelo que não seja o Opus ou um
+esforço fora do médio e do alto. Esse padrão fica fixo no script, e não
+se lê do `settings.json`: acompanha o `model` e o `effortLevel` de lá,
+com o alto aceito para o trabalho que pede mais. A linha existe porque
+outro modelo já ficou selecionado dois dias sem ninguém notar, como
+conta o docstring.
+
+`claude-statusline.test.py`, ao lado do script, roda com `python3 -B`;
+`CLAUDE_STATUSLINE_SCRIPT` aponta a suíte para uma cópia sabotada.

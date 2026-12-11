@@ -82,6 +82,10 @@
   "model": "opus",
   "effortLevel": "medium",
   "autoCompactWindow": 666000,
+  "statusLine": {
+    "type": "command",
+    "command": "$HOME/.local/bin/claude-statusline"
+  },
   "skipWorkflowUsageWarning": true,
   "enabledPlugins": {
     "chrome-devtools-mcp@claude-plugins-official": true,
