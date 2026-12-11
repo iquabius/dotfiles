@@ -79,12 +79,13 @@ o que ela deixou de fora.
   antes da marca. O octopus conta pelo `--cc`. Também recusa enviar
   `refs/notes/revisao`: as notas ficam no clone.
 - **pre-commit** (`[hook "revisao-commit"]`): recusa o commit de agente
-  (`CLAUDECODE` ou `CODEX_THREAD_ID` no ambiente) no `main` que
-  mexa no código; o que entra no commit vem do índice, então `git commit
+  (`CLAUDECODE` ou `CODEX_THREAD_ID` no ambiente) no `main` ou `master`
+  que mexa no código; o que entra no commit vem do índice, então `git commit
   -a` e `git commit -- <arquivos>` contam. Concluir um merge passa. O git
   não chama o pre-commit em `cherry-pick`, `revert` nem `am`, salvo no
   `cherry-pick --continue` e no `revert --continue` depois de um conflito;
-  o resto do que eles levarem ao `main` fica para o pre-push.
+  o resto do que eles levarem ao `main` ou ao `master` fica para o
+  pre-push.
 
 Reescrever um commit marcado, como faz o rebase que só refaz as datas ou as
 mensagens, muda o sha, mas não tira a marca: o commit com a mesma árvore e

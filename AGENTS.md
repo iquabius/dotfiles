@@ -97,9 +97,10 @@ reescrever é o passo 5, e nenhum commit `fixup!` chega ao `main`.
 ## Portões
 
 - **pre-push** (`git-revisao`, hook global do pacote `git`): recusa
-  commit que mexe em caminho de `.config/revisao` e chega ao `main` sem a
-  marca de `git revisao pronto` (ou `excecao`) que o cubra. A marca é uma
-  nota local em `refs/notes/revisao` e não vai para o GitHub. O
+  commit que mexe em caminho de `.config/revisao` e chega ao `main` (ou
+  `master`) sem a marca de `git revisao pronto` (ou `excecao`) que o
+  cubra. A marca é uma nota local em `refs/notes/revisao` e não vai
+  para o GitHub. O
   `pacotes/git/.gitconfig` que liga este hook e o `pacotes/claude/` que
   registra o guarda são caminhos revisados, mas o stow os liga à árvore
   de trabalho do `~/.dotfiles`: a mudança num arquivo já ligado vale
@@ -109,13 +110,13 @@ reescrever é o passo 5, e nenhum commit `fixup!` chega ao `main`.
   então o push sem o pre-push, e só a revisão do passo 3 o segura; o
   que tira o guarda do `settings.json` (na máquina sem a camada
   privada) o desliga antes do push, que o pre-push ainda confere.
-- **pre-commit** (`git-revisao`): recusa commit de agente no `main` que
-  mexa no código. Concluir um merge passa. O git não o chama em
-  `cherry-pick`, `revert` nem `am`, salvo no `cherry-pick --continue` e
-  no `revert --continue` depois de um conflito: o resto do que eles
-  levarem ao `main` só o pre-push pega. O `.githooks/pre-commit` deste
-  repositório continua recusando caminho absoluto de home nas linhas
-  novas.
+- **pre-commit** (`git-revisao`): recusa commit de agente no `main` ou
+  `master` que mexa no código. Concluir um merge passa. O git não o
+  chama em `cherry-pick`, `revert` nem `am`, salvo no `cherry-pick
+  --continue` e no `revert --continue` depois de um conflito: o resto do
+  que eles levarem ao `main` ou ao `master` só o pre-push pega. O
+  `.githooks/pre-commit` deste repositório continua recusando caminho
+  absoluto de home nas linhas novas.
 - **commit-msg** (`git-assunto-merge`, hook global do pacote `git`):
   recusa no commit de merge o assunto "Merge branch '<ramo>'", que o git
   escreve quando o merge vem sem `-m`, e o "Mescla o ramo <ramo>:" (ou o
