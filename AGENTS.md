@@ -172,7 +172,9 @@ distrobox-host-exec sh -c 'cd ~/.dotfiles && make check'
 Numa worktree, o `cd` vai a ela. Roda no host: ShellCheck e `shfmt -i
 4` nos `SCRIPTS` do `Makefile` (script de shell novo entra nessa lista),
 o bats em `tests/` e em `pacotes/bin/.local/bin/`, onde as suítes
-moram ao lado dos scripts, e as suítes `unittest` das skills
+moram ao lado dos scripts (as `<script>.test.bats`; as
+`<script>.test.py` rodam com `python3 -B`, e não com o bats), e as
+suítes `unittest` das skills
 (`skills/<nome>/.agents/skills/<nome>/tests`). Caso de borda novo vira
 teste antes da correção, e todo teste novo é conferido contra uma
 cópia sabotada do arquivo testado, que ele tem de reprovar: cada

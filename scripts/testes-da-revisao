@@ -8,9 +8,9 @@
 # - a suíte que mudou, se ela ainda existe;
 # - de cada script que mudou (bin/.local/bin/<n> de um pacote bin, em
 #   pacotes/ aqui ou na raiz da camada privada, scripts/<n>,
-#   .githooks/<n>), a <n>.test.bats ao lado dele, a tests/<n>.bats e
-#   toda suíte que cita <n>, como a do pre-commit de um repositório pode
-#   citar o script que ele chama;
+#   .githooks/<n>), a <n>.test.bats e a <n>.test.py ao lado dele, a
+#   tests/<n>.bats e toda suíte, bats ou Python do bin, que cita <n>, como
+#   a do pre-commit de um repositório pode citar o script que ele chama;
 # - de cada outro arquivo de código que mudou fora da raiz (a configuração
 #   de um pacote, como o pacotes/git/.gitconfig ou o
 #   pacotes/claude/.claude/settings.json),
@@ -68,7 +68,10 @@ if [ -z "$mudados" ]; then
     echo "testes da revisão: nenhum caminho de código mudou" >&2
     exit 0
 fi
+# As suítes bats e as Python dos scripts do bin, numa lista só; na hora de
+# rodar, o sufixo .test.py separa as que vão ao python3.
 todas=$(ls pacotes/bin/.local/bin/*.test.bats bin/.local/bin/*.test.bats \
+    pacotes/bin/.local/bin/*.test.py bin/.local/bin/*.test.py \
     tests/*.bats 2>/dev/null || true)
 
 suites=
@@ -83,7 +86,8 @@ while IFS= read -r f; do
         [ ! -d "$raiz/tests" ] || skills="$skills
 $raiz"
         ;;
-    pacotes/bin/.local/bin/*.test.bats | bin/.local/bin/*.test.bats | tests/*.bats)
+    pacotes/bin/.local/bin/*.test.bats | bin/.local/bin/*.test.bats | tests/*.bats | \
+        pacotes/bin/.local/bin/*.test.py | bin/.local/bin/*.test.py)
         # A suíte apagada não tem o que rodar.
         [ ! -e "$f" ] || suites="$suites
 $f"
@@ -97,7 +101,7 @@ $f"
         # custo é a suíte que só fala do script, como a do git-revisao fala
         # do pre-commit, rodar a mais.
         achadas=$(
-            for s in "${f%/*}/$n.test.bats" "tests/$n.bats"; do
+            for s in "${f%/*}/$n.test.bats" "${f%/*}/$n.test.py" "tests/$n.bats"; do
                 [ ! -e "$s" ] || echo "$s"
             done
             # shellcheck disable=SC2086 # um caminho por linha, sem espaço
@@ -130,10 +134,14 @@ EOF
 make lint
 suites=$(printf '%s\n' "$suites" | sed '/^$/d' | sort -u)
 skills=$(printf '%s\n' "$skills" | sed '/^$/d' | sort -u)
-if [ -n "$suites" ]; then
+bats=$(printf '%s\n' "$suites" | grep -v '\.test\.py$' || true)
+if [ -n "$bats" ]; then
     # shellcheck disable=SC2086 # um caminho por linha, sem espaço
-    bats $suites
+    bats $bats
 fi
+for s in $(printf '%s\n' "$suites" | grep '\.test\.py$' || true); do
+    python3 -B "$s"
+done
 for raiz in $skills; do
     echo "unittest $raiz/tests"
     (cd "$raiz" && python3 -B -m unittest discover -s tests -q)

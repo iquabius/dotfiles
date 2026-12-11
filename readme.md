@@ -44,8 +44,8 @@ resto da raiz o Stow não liga.
 | `skills/` | a outra stow dir: um pacote por skill de agente, que o `skills-sync` liga (ver *Skills de agente* e o [`skills/readme.md`](skills/readme.md)) |
 | `profiles/` | os perfis de skills (`<perfil>.pkgs`), que o `skills-sync` lê |
 | `scripts/` | scripts do repositório que não vão para o `$HOME`, como o `testes-da-revisao`, que o `git revisao pronto` roda |
-| `tests/` | as suítes bats dos hooks `pre-commit` e `post-merge`, dos hooks `WorktreeCreate` e `WorktreeRemove` do pacote `claude`, do pacote `asdf`, da configuração, dos `scripts/` e do `skills-sync`; o `make check` as roda junto das `*.test.bats` de `pacotes/bin/.local/bin/` |
-| `Makefile` | o `make check`: ShellCheck e shfmt nos scripts de shell da lista `SCRIPTS`, as suítes bats e as suítes `unittest` das skills |
+| `tests/` | as suítes bats dos hooks `pre-commit` e `post-merge`, dos hooks `WorktreeCreate` e `WorktreeRemove` do pacote `claude`, do pacote `asdf`, da configuração, dos `scripts/` e do `skills-sync`; o `make check` as roda junto das `*.test.bats` e das `*.test.py` de `pacotes/bin/.local/bin/` |
+| `Makefile` | o `make check`: ShellCheck e shfmt nos scripts de shell da lista `SCRIPTS`, as suítes bats, as suítes Python dos scripts do `bin` (`*.test.py`) e as suítes `unittest` das skills |
 | `.githooks/` | os hooks deste repositório, ligados com `git config core.hooksPath .githooks` (ver *2. Clonar*) |
 | `.config/revisao` | os caminhos que pedem a revisão do ramo antes do `main`, e o teste que o `git revisao pronto` roda |
 | `.stowrc` | diz ao Stow que os pacotes estão em `pacotes/` e que o alvo é o `$HOME` |

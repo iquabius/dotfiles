@@ -88,6 +88,47 @@ bats pacotes/bin/.local/bin/a.test.bats" ]
 bats bin/.local/bin/p.test.bats" ]
 }
 
+@test "script com suíte Python ao lado roda a suíte, também quando uma bats o cita" {
+	echo 0 >pacotes/bin/.local/bin/g
+	echo 0 >pacotes/bin/.local/bin/g.test.py
+	echo 'run g' >tests/cita-g.bats
+	git add . && git commit -qm py
+	GIT_REVISAO_BASE=$(git rev-parse HEAD)
+	muda pacotes/bin/.local/bin/g
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	[ "$(cat "$LOG")" = "make lint
+bats tests/cita-g.bats
+python3 -B pacotes/bin/.local/bin/g.test.py" ]
+}
+
+@test "suíte Python que mudou roda, uma vez só, e não pede o make check" {
+	echo 0 >pacotes/bin/.local/bin/g
+	echo 0 >pacotes/bin/.local/bin/g.test.py
+	git add . && git commit -qm py
+	GIT_REVISAO_BASE=$(git rev-parse HEAD)
+	muda pacotes/bin/.local/bin/g pacotes/bin/.local/bin/g.test.py
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	[ "$(cat "$LOG")" = "make lint
+python3 -B pacotes/bin/.local/bin/g.test.py" ]
+}
+
+@test "a suíte Python que cita o script, ou o arquivo de configuração pelo caminho, roda também" {
+	echo 0 >pacotes/bin/.local/bin/h
+	echo 0 >pacotes/bin/.local/bin/h.test.py
+	echo 'subprocess.run(["sobe"]); open("pacote/.config/liga.conf")' \
+		>pacotes/bin/.local/bin/h.test.py
+	git add . && git commit -qm py
+	GIT_REVISAO_BASE=$(git rev-parse HEAD)
+	muda pacotes/bin/.local/bin/sobe pacote/.config/liga.conf
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	[ "$(cat "$LOG")" = "make lint
+bats pacotes/bin/.local/bin/vizinha.test.bats tests/liga.bats tests/usa.bats
+python3 -B pacotes/bin/.local/bin/h.test.py" ]
+}
+
 @test "suíte que mudou roda, uma vez só" {
 	muda pacotes/bin/.local/bin/a pacotes/bin/.local/bin/a.test.bats
 	"$SCRIPT"
