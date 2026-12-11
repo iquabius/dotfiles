@@ -130,7 +130,8 @@ reescrever é o passo 5, e nenhum commit `fixup!` chega ao `main`.
   commit --no-verify` ou `-n`, `git push`, `merge` ou `pull` com
   `--no-verify`, também num alias gravado, mexer em `core.hooksPath`,
   `hook.*` ou `include.*`, trocar a configuração global pelo
-  ambiente num commit, merge, pull ou push, tirar `CLAUDECODE` do ambiente
+  ambiente num commit, merge, pull, push, cherry-pick, revert ou am,
+  tirar `CLAUDECODE` do ambiente
   ou, no Codex, tirar `CODEX_THREAD_ID`, pelos quais o pre-commit reconhece
   o agente), escrever as notas da
   revisão à mão ou apontar a elas o `core.notesRef` ou o
@@ -142,7 +143,8 @@ reescrever é o passo 5, e nenhum commit `fixup!` chega ao `main`.
   checkout` para um ramo novo, outro ramo ou um commit, `git rebase
   <base> <ramo>`, `git stash branch`, `gh pr checkout`, também pelo
   `-C`, pelo `cd` ou pelo `env -C` de outro repositório); pergunta ao
-  autor antes de `git revisao excecao`. Confere o Bash e o terminal do
+  autor antes de `git revisao excecao` (no Codex, recusa e diz que o
+  autor pode rodá-lo no terminal). Confere o Bash e o terminal do
   app (`mcp__terminal__run_in_terminal`). O portão que segura é o
   pre-push do push do autor; no `gh`, que não passa por ele, o que
   segura é o escopo do token que o autor deu ao `gh` e o autor, que

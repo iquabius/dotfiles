@@ -114,7 +114,8 @@ com `+=`), solta ou com `export`, `declare -x`, `env`, `env -S`, `printf
 -v`, `read`, `mapfile`, `getopts`, `let`, o `set` do fish (`set HOME
 /x`, `set -x`, com índice ou não) ou o `set home=` e o `setenv` do csh,
 ou tirada com `env -u`, `set -e` ou `set -u`, antes de um git que
-commita, mescla, puxa ou envia, que desliga os da configuração; tirar
+commita, mescla, puxa, envia ou aplica commits (`cherry-pick`, `revert`,
+`am`), que desliga os da configuração; tirar
 `CLAUDECODE` do ambiente ou, nos comandos do Codex, tirar `CODEX_THREAD_ID`
 (`unset`, `env -u`, `env CLAUDECODE=`, `env
 -i`, `export -n`, `set -e`, `unsetenv`); escrever `refs/notes/revisao`
@@ -203,7 +204,7 @@ mandado a outro programa é texto: com o delimitador entre aspas
 comando dele, o `$(...)` e as crases, e só elas se conferem. A substituição de processo (`<(...)`, `>(...)`)
 vira uma palavra, o caminho que o comando recebe, e o texto dela se
 confere como o do `$(...)`. Antes de `git revisao excecao`, pergunta ao
-autor.
+autor (no Codex, recusa e diz que o autor pode rodá-lo no terminal).
 
 São as formas diretas. Passam por todas: um script gravado em arquivo e
 depois executado, o git chamado por uma variável (`$G config`), os
@@ -234,7 +235,7 @@ O guarda lê o bash até onde este texto diz, e não o imita por inteiro:
 a forma ofuscada que ele não descreve (um escape, uma expansão ou outra
 sintaxe que só o bash resolve) fica fora do que ele promete, e quem a
 segura é o mesmo escopo do token, o diálogo da chave e o pre-push.
-Do outro lado, ele recusa a mais em sete casos: o `gh` com a
+Do outro lado, ele recusa a mais em oito casos: o `gh` com a
 palavra `auth` fora das formas que passam, também a que não mexe no
 token (`gh auth --hostname github.com status`, `gh auth token --help`,
 `gh search issues auth`); todo alias novo do `gh`, também
@@ -245,10 +246,12 @@ não é, o `gh repo sync` sem destino, que só atualiza o clone local, e o
 ...)`) vale para os comandos de fora; o git, o gh, o shell ou o prefixo sem
 aspas como argumento de outro programa conta como comando (`echo git
 commit -n`, `printf '%s\n' git push --no-verify`); o `set` do bash que
-traz um nome depois das opções (`set -e HOME`) conta como o do fish; e o
+traz um nome depois das opções (`set -e HOME`) conta como o do fish; o
 heredoc ou here-string dado ao `source` ou ao `.` de um arquivo (`.
 ./env.sh <<< '...'`), ou a um shell com um script (`bash x.sh <<EOF`),
-se lê como script, embora seja só a entrada dele. O portão que segura é
+se lê como script, embora seja só a entrada dele; e o comando aninhado
+em mais de oito níveis (`eval`, `sh -c`, `$(...)`) se recusa inteiro,
+porque o guarda não o confere tão fundo. O portão que segura é
 o pre-push do push, que é do autor.
 
 #### O checkout principal fica no ramo principal
@@ -281,7 +284,8 @@ aba), mudado pelo `cd` e pelo `pushd` da linha, também dentro de um shell
 muda com cada `-C`, como ele faz; o `--git-dir`, o `--work-tree`, o
 `GIT_DIR` e o `GIT_WORK_TREE` vão à pergunta ao git. Só o comando que pode
 trocar o HEAD faz o guarda rodar o git (o `rev-parse`, o `for-each-ref`
-e, no `git checkout <palavra>` que pode ser um caminho, a pergunta se ela
+e, no `git checkout <palavra>` que pode ser um caminho, o `ls-files`,
+que acha o arquivo apagado que o índice ainda tem, e a pergunta se ela
 é um commit). Passam: o diretório que só o shell sabe (`cd "$WT"`, `cd
 -`, o `popd`, `git -C "$X"`, `env -C "$X"`), o git que falha ou passa de
 três segundos nessa pergunta, o alias gravado, o `git bisect`, o `git
