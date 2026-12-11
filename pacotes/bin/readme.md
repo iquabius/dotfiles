@@ -16,6 +16,10 @@ apontam para cá em vez de repeti-la.
   não diz o que o ramo traz.
 - `forca-no-patch` marca força, asserções, permissões e números num diff.
 - `condensar-transcricao` condensa transcrições do Claude Code.
+- `claude-contexto-guarda`, hook do Claude Code, segura o tamanho da
+  sessão: avisa a partir de 60% da janela de contexto e, aos 80%, recusa
+  as ferramentas que fazem o trabalho; na sessão aberta por outra, segura
+  a parada sem o `SendMessage` à de origem.
 
 Este arquivo, os testes (`*.test.bats` e `*.test.py`) e o `__pycache__`
 ficam fora do `~/.local/bin` pelo `.stow-local-ignore`.
@@ -351,3 +355,33 @@ concluir e 2 por erro de leitura ou de uso, com mensagem em stderr.
 
 `condensar-transcricao.test.bats`, ao lado do script;
 `CONDENSAR_TRANSCRICAO_SCRIPT` aponta a suíte para uma cópia sabotada.
+
+## claude-contexto-guarda
+
+Hook do Claude Code que segura o tamanho da sessão: a sessão repassa o
+resto da tarefa a uma sessão nova entre 60% e 80% da janela de contexto,
+porque cada chamada relê o contexto inteiro. O `settings.json` do pacote
+`claude` o liga em quatro eventos:
+
+- `UserPromptSubmit` e `PostToolUse`: a partir de 60%, o aviso no
+  contexto, no `PostToolUse` uma vez a cada 5 pontos;
+- `PreToolUse`: aos 80%, recusa o `Edit`, o `Write`, o `MultiEdit`, o
+  `NotebookEdit`, o `Agent`, o `Task` e o `Workflow`, menos o subagente
+  `verificador` e o `Edit`, o `Write` e o `MultiEdit` com destino em
+  `/tmp`, numa pasta `tmp/scripts/` ou numa `side-session-notes`, onde
+  vão o pedido, a mensagem de commit e a nota de repasse; o Bash, o
+  terminal do app e o repasse por fork pedem o aprovo do usuário;
+- `Stop`: na sessão aberta por outra, segura uma vez a parada que deixa
+  a de origem sem o `SendMessage`, depois da nota de repasse ou do fim
+  do pedido.
+
+A porcentagem é a dos tokens de entrada da última chamada da sessão
+principal sobre o `autoCompactWindow` do `~/.claude/settings.json`; sem
+ele, o hook fica calado, menos no `Stop`, que ainda segura o fim do
+pedido sem o `SendMessage` (só a nota de repasse deixa de contar). O
+docstring do script diz cada caso e o que ele
+não vê.
+
+`claude-contexto-guarda.test.py`, ao lado do script, roda com `python3
+-B`; `CLAUDE_CONTEXTO_GUARDA_SCRIPT` aponta a suíte para uma cópia
+sabotada.

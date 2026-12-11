@@ -1,0 +1,580 @@
+#!/usr/bin/env python3
+"""claude-contexto-guarda — hook do Claude Code que segura o tamanho da sessão
+e o aviso da sessão aninhada à de origem.
+
+A sessão repassa o resto da tarefa a uma sessão nova entre 60% e 80% da
+janela de contexto (decisão do autor de 2026-11-11): cada chamada relê o
+contexto inteiro, e a sessão longa custa mais a cada chamada. A regra
+sozinha não segura a sessão autônoma, que não volta ao autor
+entre uma etapa e outra; este hook a lembra a partir de 60% e, aos 80%,
+recusa as ferramentas que fazem o trabalho. Na sessão aninhada, segura
+também a parada que deixa a de origem sem o SendMessage que a regra
+pede.
+
+- UserPromptSubmit: a partir de 60%, acrescenta ao contexto a
+  porcentagem e o que a regra pede nela.
+- PostToolUse: a partir de 60%, o mesmo aviso, uma vez a cada 5 pontos
+  (60, 65, 70...), para não pesar em cada chamada; o degrau da última
+  porcentagem lida fica num arquivo por sessão, avisado ou não,
+  regravado só quando o degrau muda, e a primeira ferramenta abaixo de
+  60%, como a de depois de uma compactação, baixa o degrau gravado, e o
+  aviso volta quando a sessão chega de novo aos 60%.
+- PreToolUse: a partir de 80%, recusa o Edit, o Write, o MultiEdit, o
+  NotebookEdit, o Agent, o Task e o Workflow. Passam a leitura, o
+  start_session "fresh" do repasse, o Agent do verificador, que confere
+  a mensagem de commit, e o Edit, o Write e o MultiEdit cujo destino,
+  resolvido, fica numa pasta tmp/scripts/ ou sob /tmp, onde vão a
+  mensagem de commit e o pedido, ou numa pasta side-session-notes, onde
+  vai a nota de repasse da sessão aninhada (decisão do autor de
+  2026-11-17). O Bash e o terminal do app
+  (mcp__terminal__run_in_terminal), que conferem o estado e commitam o
+  que ficou pronto, mas também editam, pedem o aprovo do autor a cada
+  comando (decisão do autor de 2026-11-11): a sessão autônoma para até
+  ele responder. O hand_off_to_session também pede o aprovo (decisão do
+  autor de 2026-11-11): ele faz um fork da conversa inteira, que o
+  repasse só admite quando o autor o pede. Pelo mesmo motivo, o
+  start_session pede o aprovo com um context que não seja o "fresh" (o
+  "fork"), e passa calado com o "fresh" ou sem context, e também com o
+  context vazio, que o hook trata como o "fresh". O start_session que só
+  leva o proposal_id de uma proposta anterior passa: o context dela não
+  vem na entrada.
+- Stop: na sessão aninhada, a que outra abriu com start_session ou, num
+  fork, com hand_off_to_session, segura a parada, uma vez por escrita,
+  quando a sessão escreveu (Write, Edit ou
+  MultiEdit sem erro) um arquivo numa pasta side-session-notes com o
+  contexto a 60% ou mais e não mandou depois dele, sem erro, o
+  SendMessage à sessão de origem (decisão do autor de 2026-11-17): só
+  escrever o repasse e parar não faz a origem agir (correção do autor
+  de 2026-11-16). Segura também, uma vez por chamada, o turno que fecha
+  o pedido pelo wrap_up sem ask sem um SendMessage à origem desde o
+  começo do pedido (decisão do autor de 2026-11-17); o wrap_up que
+  pergunta algo ao autor não fecha o pedido e, se volta sem erro,
+  depois do fim, no mesmo turno, o desfaz. Um relato por pedido
+  (decisão do autor de 2026-11-17): o pedido começa no turno aberto pelo
+  primeiro pedido (no fork, o pedido dele), pelo autor ou pela origem
+  (pelo origin dela ou, sem origin, pelo
+  <cross-session-message from=...> no texto), e o fim de
+  qualquer turno dele só pede o SendMessage se nenhum foi mandado desde
+  o começo. O fim
+  vale só no turno dele, e a nota do mesmo turno o cobre, com o caminho
+  na razão. O hook não sabe se o pedido acabou: a razão manda terminar
+  o turno quando ele não acabou ou já foi relatado e, na dúvida,
+  perguntar ao autor pelo wrap_up com ask, e seguir a resposta dele no
+  turno seguinte, que o hook segura de novo se ele fechar pelo wrap_up sem
+  ask sem o SendMessage (decisão do autor de 2026-11-17). O SendMessage
+  que volta com erro, ou com o
+  toolUseResult.success falso, não solta. A origem é o id do
+  SendMessage (`to`: `local_...`) que o app põe no prompt de sistema da
+  aninhada, lido do anexo prompt_snapshot da transcrição; sem ele, o hook
+  não acha a origem e fica calado. No fork (hand_off_to_session), que
+  herda a transcrição da sessão que o abriu, o hook descarta o que vem
+  antes do pedido do fork, conta dele em diante e tira a origem dele; sem
+  ela no pedido, fica calado.
+  A porcentagem é a da chamada que escreveu a nota, e o id da escrita ou
+  do wrap_up já segurado fica
+  num arquivo por sessão, para a parada seguinte passar mesmo sem o
+  SendMessage; sem conseguir gravar esse arquivo, o hook não segura a
+  parada, para não a segurar sempre. Na continuação que uma recusa de
+  Stop abriu (stop_hook_active), também não segura, para não prender
+  num laço a sessão que fecha de novo pelo wrap_up.
+
+A porcentagem aproxima a do app (get_usage, context.percentUsed): os
+tokens de entrada da última chamada da sessão principal (input_tokens,
+cache_creation_input_tokens e cache_read_input_tokens, sem a saída),
+sobre o autoCompactWindow do settings.json, arredondada. A chamada é a
+última mensagem do assistente fora de subagente (isSidechain) na
+transcrição, e não a <synthetic>, que o Claude Code grava com o uso
+zerado depois de uma interrupção, de um erro da API ou de um aviso de
+limite. O hook chamado de dentro de um subagente (agent_id na entrada)
+sai calado: o aviso de repasse é para a sessão principal, e não para o
+subagente.
+
+Fora do Stop, sem transcrição legível, sem uso registrado, sem
+autoCompactWindow ou com uma compactação depois da última chamada, o
+hook sai com 0 e não diz nada: ele cuida de custo, e não de segurança,
+e uma falha não deve parar a sessão. No Stop, sem transcrição legível o
+hook fica calado, e sem autoCompactWindow só a nota deixa de contar. Pelo mesmo motivo, aos 80%, a ferramenta
+que o hook recusaria passa quando o tool_input dela não é dicionário; as
+que pedem o aprovo continuam pedindo. O Stop lê a transcrição inteira
+(no fork, do pedido dele em diante), e a nota de antes de uma
+compactação continua contando.
+
+Variáveis, para os testes: CLAUDE_CONTEXTO_JANELA troca o
+autoCompactWindow; CLAUDE_CONTEXTO_SETTINGS, o settings.json lido
+(padrão ~/.claude/settings.json); CLAUDE_CONTEXTO_ESTADO, a pasta do
+degrau gravado e do id que o Stop já segurou (padrão
+$XDG_STATE_HOME/claude-contexto-guarda, ou
+~/.local/state/claude-contexto-guarda).
+
+Liga-se no settings.json do pacote claude, pelo link
+$HOME/.local/bin/claude-contexto-guarda, nos quatro eventos acima.
+"""
+import fcntl
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+AVISO, LIMITE, DEGRAU = 60, 80, 5
+BLOQUEADAS = {"Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task",
+              "Workflow"}
+PERGUNTAM = {"Bash", "mcp__terminal__run_in_terminal"}
+HAND_OFF = "mcp__ccd_session__hand_off_to_session"
+START_SESSION = "mcp__ccd_session__start_session"
+ESCRITA = {"Edit", "Write", "MultiEdit"}
+SUBAGENTES_LIVRES = {"verificador"}
+ENTRADA = ("input_tokens", "cache_creation_input_tokens",
+           "cache_read_input_tokens")
+BLOCO = 1 << 20
+NOTAS = "side-session-notes"
+WRAP_UP = "mcp__ccd_turn__wrap_up"
+ORIGEM = re.compile(rb"SendMessage` \(`to`: `(local_[0-9A-Za-z-]+)`")
+REMETENTE = re.compile(rb'<cross-session-message from=\\"(local_[0-9A-Za-z-]+)\\"')
+# O pedido de um fork (hand_off_to_session) chega sem origin, no meio da
+# transcrição herdada da sessão que o abriu.
+PEDIDO_DO_FORK = ("<system-reminder>\n"
+                  "## You are a session started from another session")
+
+
+def janela():
+    valor = os.environ.get("CLAUDE_CONTEXTO_JANELA")
+    if valor is None:
+        caminho = os.environ.get("CLAUDE_CONTEXTO_SETTINGS",
+                                 os.path.expanduser("~/.claude/settings.json"))
+        try:
+            with open(caminho, encoding="utf-8") as f:
+                valor = json.load(f).get("autoCompactWindow")
+        except (OSError, ValueError, AttributeError):
+            return None
+    try:
+        valor = int(valor)
+    except (TypeError, ValueError):
+        return None
+    return valor if valor > 0 else None
+
+
+def registro(linha):
+    try:
+        d = json.loads(linha.decode("utf-8", "replace"))
+    except ValueError:
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def uso(d):
+    """Os tokens de entrada de uma chamada da sessão principal, ou None. A
+    mensagem <synthetic>, que o Claude Code grava depois de uma interrupção,
+    de um erro da API ou de um aviso de limite, com o uso zerado, não é
+    chamada."""
+    if d.get("type") != "assistant" or d.get("isSidechain"):
+        return None
+    mensagem = d.get("message")
+    if not isinstance(mensagem, dict) or mensagem.get("model") == "<synthetic>":
+        return None
+    u = mensagem.get("usage")
+    if not isinstance(u, dict):
+        return None
+    total = 0
+    for chave in ENTRADA:
+        valor = u.get(chave)
+        if isinstance(valor, int) and not isinstance(valor, bool):
+            total += valor
+    return total
+
+
+def registros_recentes(f, *marcas):
+    """Registros com uma das marcas, do fim do arquivo ao começo. Uma linha
+    pode atravessar o limite entre blocos."""
+    fim = f.seek(0, os.SEEK_END)
+    resto = b""
+    while fim > 0:
+        inicio = max(0, fim - BLOCO)
+        f.seek(inicio)
+        dados = f.read(fim - inicio) + resto
+        fim = inicio
+        linhas = dados.split(b"\n")
+        resto = linhas.pop(0) if fim > 0 else b""
+        for linha in reversed(linhas):
+            if any(marca in linha for marca in marcas):
+                d = registro(linha)
+                if d is not None:
+                    yield d
+
+
+def tokens(transcricao):
+    """Lê a transcrição de trás para frente, um bloco por vez, até a última
+    mensagem do assistente com uso; a linha pode passar do bloco (um
+    resultado de ferramenta grande), e o resto dela vem no bloco seguinte.
+    A compactação (compact_boundary) antes de qualquer uso dá None: o uso
+    de antes dela já não vale, e o de depois só vem na próxima chamada."""
+    try:
+        f = open(transcricao, "rb")
+    except (OSError, TypeError):
+        return None
+    with f:
+        for d in registros_recentes(f, b'"usage"', b'"compact_boundary"'):
+            if d.get("subtype") == "compact_boundary":
+                return None
+            n = uso(d)
+            if n is not None:
+                return n
+    return None
+
+
+def mensagem(pct):
+    if pct >= LIMITE:
+        return (f"Contexto em {pct}% da janela, acima dos {LIMITE}%: pare e "
+                "repasse o resto da tarefa a uma sessão nova "
+                "(start_session \"fresh\", com o pedido escrito a partir do git "
+                "log, do git status e do rastreador de tarefas). Commite o "
+                "que já ficou pronto, com "
+                "a conferência da mensagem pelo verificador, e não comece outra "
+                "edição: cada comando do Bash e do terminal do app pede agora o "
+                "aprovo do autor.")
+    return (f"Contexto em {pct}% da janela: repasse o resto da tarefa a "
+            f"uma sessão nova antes de {LIMITE}%. Só comece o que termina antes "
+            "disso e prepare o pedido do repasse.")
+
+
+def fork(ferramenta, dados):
+    """Diz se o repasse leva a conversa inteira à sessão nova: o
+    hand_off_to_session faz sempre um fork, e o start_session, com um
+    context que não seja o "fresh", o padrão do app quando falta e o que
+    o hook dá ao vazio."""
+    if ferramenta == HAND_OFF:
+        return True
+    return (ferramenta == START_SESSION
+            and (dados.get("context") or "fresh") != "fresh")
+
+
+def pasta_do_estado(cliente):
+    pasta = os.environ.get(f"{cliente.upper()}_CONTEXTO_ESTADO")
+    if pasta:
+        return Path(pasta)
+    base = os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state")
+    return Path(base) / f"{cliente}-contexto-guarda"
+
+
+def arquivo_do_estado(sessao, sufixo="", cliente="claude"):
+    nome = re.sub(r"[^A-Za-z0-9_.-]", "_", str(sessao or "sem-sessao"))
+    return pasta_do_estado(cliente) / (nome + sufixo)
+
+
+def grava(arquivo, texto):
+    """Grava o texto e diz se conseguiu."""
+    try:
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        arquivo.write_text(texto)
+    except OSError:
+        return False
+    return True
+
+
+def degrau_novo(sessao, pct, cliente="claude"):
+    """Diz se o degrau de pct passa do gravado, o da última porcentagem
+    que o PostToolUse leu nesta sessão, avisada ou não, e grava o de pct.
+    O arquivo só se regrava quando o degrau muda: o PostToolUse da sessão
+    principal passa por aqui a cada ferramenta com a janela e o uso
+    lidos."""
+    degrau = pct // DEGRAU
+    arquivo = arquivo_do_estado(sessao, cliente=cliente)
+    try:
+        arquivo.parent.mkdir(parents=True, exist_ok=True)
+        with arquivo.open("a+") as f:
+            # O Codex pode concluir várias chamadas do mesmo chat em paralelo.
+            fcntl.flock(f, fcntl.LOCK_EX)
+            f.seek(0)
+            try:
+                anterior = int(f.read())
+            except ValueError:
+                anterior = -1
+            if degrau != anterior:
+                f.truncate(0)
+                f.write(str(degrau))
+    except OSError:
+        return True
+    return degrau > anterior
+
+
+def na_pasta_de_notas(caminho):
+    """Diz se o destino, com os .. e os links resolvidos, fica dentro de
+    uma pasta side-session-notes; o nome do próprio arquivo não conta."""
+    return NOTAS in Path(os.path.realpath(str(caminho))).parts[:-1]
+
+
+def inicio_de_turno(d):
+    """A mensagem do autor ou da sessão que abre um turno, e não o texto
+    de uma skill (isMeta) ou o resumo de uma compactação. A mensagem de
+    outra sessão (a resposta da origem, o relato de um subagente) abre
+    turno, gravada pelo app ora sem isMeta nem origin, ora com isMeta e o
+    origin.kind de quem a mandou. O resultado de uma ferramenta não chega
+    aqui: quem chama pula a linha
+    com "tool_result"."""
+    origem = d.get("origin")
+    de_alguem = isinstance(origem, dict) and bool(origem.get("kind"))
+    return not (d.get("type") != "user" or d.get("isSidechain")
+                or (d.get("isMeta") and not de_alguem)
+                or d.get("isCompactSummary"))
+
+
+def pedido_do_fork(d):
+    """O pedido de um fork (hand_off_to_session): a mensagem sem origin
+    cujo texto começa pelo cabeçalho que o app põe nele, e não a que só o
+    cita."""
+    texto = (d.get("message") or {}).get("content")
+    return (not d.get("origin") and isinstance(texto, str)
+            and texto.startswith(PEDIDO_DO_FORK))
+
+
+def aviso_pendente(transcricao, total):
+    """O que a sessão aninhada ainda deve à origem pelo SendMessage, ou
+    None: a última nota de repasse sem o SendMessage depois dela, ou o
+    turno que fechou o pedido (wrap_up sem ask) sem o SendMessage desde o
+    começo do pedido. Volta um dicionário com a origem, o tipo
+    ("nota" ou "fim"), o id da chamada e, na nota, o caminho e a
+    porcentagem. Lê a transcrição inteira, do começo (no fork, só conta o
+    que vem do pedido dele em diante), e só decodifica a linha que pode
+    interessar: o anexo prompt_snapshot, o resultado que traz o is_error
+    ou o "success":false, a chamada de ferramenta com file_path ou que
+    chama o SendMessage ou o wrap_up, e a mensagem que pode abrir um
+    turno."""
+    origem, fork, eventos, falhas = None, False, [], set()
+    try:
+        f = open(transcricao, "rb")
+    except (OSError, TypeError):
+        return None
+    with f:
+        for linha in f:
+            if b'"prompt_snapshot"' in linha:
+                d = registro(linha)
+                anexo = d.get("attachment") if d else None
+                if isinstance(anexo, dict) and anexo.get("type") == "prompt_snapshot":
+                    achado = ORIGEM.search(linha)
+                    if achado and not fork:
+                        origem = achado.group(1).decode()
+            # A falha vem com o is_error ou, no SendMessage não entregue (à
+            # origem arquivada, por exemplo), só com o toolUseResult.success
+            # false.
+            elif b'"is_error"' in linha or b'"success":false' in linha:
+                d = registro(linha)
+                conteudo = (d.get("message") or {}).get("content") if d else None
+                resumo = d.get("toolUseResult") if d else None
+                nao_entregue = (isinstance(resumo, dict)
+                                and resumo.get("success") is False)
+                for bloco in conteudo if isinstance(conteudo, list) else ():
+                    if isinstance(bloco, dict) and (bloco.get("is_error")
+                                                    or nao_entregue):
+                        falhas.add(bloco.get("tool_use_id"))
+            # A escrita entra pelo file_path, e não pelo nome da pasta: um link
+            # leva à pasta de notas um caminho que não a cita.
+            elif b'"tool_use"' in linha and (b'"file_path"' in linha
+                                              or b'"SendMessage"' in linha
+                                              or WRAP_UP.encode() in linha):
+                d = registro(linha)
+                n = uso(d) if d else None
+                if n is None:
+                    continue
+                # Sem a janela, não há porcentagem, e a nota não conta.
+                pct = (n * 100 + total // 2) // total if total else -1
+                conteudo = d["message"].get("content")
+                for bloco in conteudo if isinstance(conteudo, list) else ():
+                    if not isinstance(bloco, dict) or bloco.get("type") != "tool_use":
+                        continue
+                    dados = bloco.get("input")
+                    if not isinstance(dados, dict):
+                        continue
+                    nome, caminho = bloco.get("name"), str(dados.get("file_path") or "")
+                    if nome == "SendMessage":
+                        # O destino pode vir com o " [ref]" que o ListAgents mostra.
+                        eventos.append(("aviso", bloco.get("id"),
+                                        str(dados.get("to") or "").split(" ")[0]))
+                    elif (nome in ESCRITA and caminho and pct >= AVISO
+                          and na_pasta_de_notas(caminho)):
+                        eventos.append(("nota", bloco.get("id"), caminho, pct))
+                    elif nome == WRAP_UP:
+                        tipo = "pergunta" if dados.get("ask") else "fim"
+                        eventos.append((tipo, bloco.get("id")))
+            elif b'"user"' in linha and b'"tool_result"' not in linha:
+                d = registro(linha)
+                if d and pedido_do_fork(d):
+                    # O fork herda a transcrição da sessão que o abriu: o
+                    # que vem antes do pedido dele é dela, e a origem do
+                    # fork é a que o pedido nomeia, e não a do prompt de
+                    # sistema herdado.
+                    achado = ORIGEM.search(linha)
+                    origem = achado.group(1).decode() if achado else None
+                    fork, eventos = True, []
+                if d and inicio_de_turno(d):
+                    quem = d.get("origin")
+                    quem = quem if isinstance(quem, dict) else {}
+                    remetente = quem.get("from")
+                    # A mensagem de outra sessão que o app entrega sem
+                    # origin traz o remetente no texto.
+                    sem_origin = REMETENTE.search(linha) if not quem else None
+                    if sem_origin:
+                        quem, remetente = {"kind": "peer"}, sem_origin.group(1).decode()
+                    eventos.append(("inicio", quem.get("kind"), remetente))
+    if origem is None:
+        return None
+    # O fim vale no turno dele: o turno seguinte o esquece, e a pergunta ao
+    # autor depois dele, no mesmo turno, o desfaz. Um relato por pedido
+    # (decisão do autor de 2026-11-17): o pedido começa no turno que o
+    # primeiro pedido, o autor ou a origem abriram, e o fim de qualquer
+    # turno dele, também o que o relato de um subagente ou a notificação
+    # de uma tarefa abriram, só pede o SendMessage se nenhum foi mandado
+    # desde o começo. A nota pendente vence o fim do mesmo turno, porque a
+    # razão dela diz o caminho.
+    pendente, avisou_no_pedido, turno = None, False, 0
+    for evento in eventos:
+        tipo = evento[0]
+        if tipo == "inicio":
+            turno += 1
+            if (turno == 1 or evento[1] == "human"
+                    or (evento[1] == "peer" and evento[2] == origem)):
+                avisou_no_pedido = False
+            if pendente and pendente["tipo"] == "fim":
+                pendente = None
+        elif tipo == "pergunta" and evento[1] not in falhas:
+            if pendente and pendente["tipo"] == "fim":
+                pendente = None
+        elif tipo == "aviso" and evento[2] == origem and evento[1] not in falhas:
+            pendente, avisou_no_pedido = None, True
+        elif tipo == "nota" and evento[1] not in falhas:
+            pendente = {"origem": origem, "tipo": "nota", "id": evento[1],
+                        "caminho": evento[2], "pct": evento[3], "turno": turno}
+        elif (tipo == "fim" and not avisou_no_pedido
+              and not (pendente and pendente.get("turno") == turno)):
+            pendente = {"origem": origem, "tipo": "fim", "id": evento[1]}
+    return pendente
+
+
+def segura_a_parada(sessao, pendente):
+    """Diz se a parada se segura por esta nota ou por este wrap_up: só da
+    primeira vez, para a sessão que não pode mandar o SendMessage não
+    ficar presa. Sem gravar o id, a parada passa: segurá-la sem a marca
+    a seguraria a cada parada."""
+    arquivo = arquivo_do_estado(sessao, ".repasse")
+    try:
+        if arquivo.read_text() == str(pendente["id"]):
+            return False
+    except OSError:
+        pass
+    return grava(arquivo, str(pendente["id"]))
+
+
+def razao(pendente):
+    origem = pendente["origem"]
+    if pendente["tipo"] == "nota":
+        feito = (f"escreveu {pendente['caminho']} com o contexto em "
+                 f"{pendente['pct']}%, sem mandar depois")
+        conteudo = ("o pedido (abrir a continuação, por exemplo), o caminho "
+                    "da nota, o ramo e a ponta e as decisões em aberto")
+        saida = ("Se a nota não for de repasse, ou se ela já foi relatada à "
+                 "origem")
+    else:
+        feito = "fechou o turno pelo wrap_up sem pergunta, sem mandar nele"
+        conteudo = ("um relatório curto que aponte o commit ou os arquivos "
+                    "temporários")
+        saida = ("Se o pedido da origem ainda não terminou, ou se o fim dele "
+                 "já foi relatado à origem")
+    return (f"Esta sessão foi aberta pela {origem} e {feito} o SendMessage à "
+            f"origem: só a nota de fim de turno não faz a origem agir. {saida}, "
+            "termine o turno; na dúvida, pergunte ao autor pelo wrap_up com "
+            "ask se manda o SendMessage, e, se ele já respondeu, siga a "
+            f"resposta dele. Senão, mande agora o SendMessage com to "
+            f"\"{origem}\", com {conteudo}, e então termine o turno com o "
+            "relato. A regra do autor que este hook aplica vale aqui sobre o "
+            "\"never for progress or results\" do prompt do app.")
+
+
+def livre(ferramenta, dados):
+    """O que o repasse pede passa mesmo aos 80%: o verificador e o Edit, o
+    Write e o MultiEdit cujo destino real fica numa pasta tmp/scripts/,
+    numa pasta side-session-notes, onde vai a nota de repasse da sessão
+    aninhada, ou sob /tmp. A raiz /tmp também se resolve: no macOS, ela é
+    link para /private/tmp."""
+    if ferramenta in {"Agent", "Task"}:
+        return dados.get("subagent_type") in SUBAGENTES_LIVRES
+    if ferramenta not in ESCRITA or not dados.get("file_path"):
+        return False
+    destino = Path(os.path.realpath(str(dados["file_path"])))
+    if Path(os.path.realpath("/tmp")) in destino.parents:
+        return True
+    if na_pasta_de_notas(destino):
+        return True
+    partes = destino.parts
+    return any(partes[i:i + 2] == ("tmp", "scripts") for i in range(len(partes) - 2))
+
+
+def main():
+    try:
+        entrada = json.load(sys.stdin)
+    except ValueError:
+        return 0
+    if not isinstance(entrada, dict) or entrada.get("agent_id"):
+        return 0
+    total = janela()
+    evento = entrada.get("hook_event_name")
+    sessao = entrada.get("session_id")
+    if evento == "Stop":
+        # Na continuação que uma recusa de Stop abriu, a sessão pode fechar
+        # de novo pelo wrap_up, com outro id: segurar ali seria um laço.
+        if entrada.get("stop_hook_active"):
+            return 0
+        pendente = aviso_pendente(entrada.get("transcript_path"), total)
+        if pendente and segura_a_parada(sessao, pendente):
+            json.dump({"decision": "block", "reason": razao(pendente)},
+                      sys.stdout, ensure_ascii=False)
+        return 0
+    if not total:
+        return 0
+    usados = tokens(entrada.get("transcript_path"))
+    if usados is None:
+        return 0
+    pct = (usados * 100 + total // 2) // total
+
+    if evento == "PostToolUse" and pct < AVISO:
+        degrau_novo(sessao, pct)
+        return 0
+    if pct < AVISO:
+        return 0
+
+    if evento == "UserPromptSubmit":
+        print(mensagem(pct))
+    elif evento == "PostToolUse":
+        if degrau_novo(sessao, pct):
+            json.dump({"hookSpecificOutput": {
+                "hookEventName": "PostToolUse",
+                "additionalContext": mensagem(pct)}}, sys.stdout,
+                ensure_ascii=False)
+    elif evento == "PreToolUse" and pct >= LIMITE:
+        ferramenta = entrada.get("tool_name")
+        dados = entrada.get("tool_input")
+        # O tool_input que não é dicionário falha aberto: vazio, ele não faz
+        # do start_session um fork, e a ferramenta que o hook recusaria passa.
+        malformado = not isinstance(dados, dict)
+        if malformado:
+            dados = {}
+        motivo = mensagem(pct)
+        if fork(ferramenta, dados):
+            decisao = "ask"
+            motivo = ("Este repasse leva a conversa inteira à sessão nova, e o "
+                      "fork só se faz quando o autor o pede. "
+                      + motivo)
+        elif ferramenta in PERGUNTAM:
+            decisao = "ask"
+        elif ferramenta in BLOQUEADAS and not (malformado or livre(ferramenta, dados)):
+            decisao = "deny"
+        else:
+            return 0
+        json.dump({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": decisao,
+            "permissionDecisionReason": motivo}}, sys.stdout,
+            ensure_ascii=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

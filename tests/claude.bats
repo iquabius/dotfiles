@@ -34,6 +34,27 @@ print("\n".join(cmds))' "$PACOTE" "$ferramenta"
 	[ -x "$BATS_TEST_DIRNAME/../pacotes/bin/.local/bin/claude-revisao-guarda" ]
 }
 
+@test "o claude-contexto-guarda do pacote bin está nos quatro eventos e nas ferramentas que ele confere" {
+	run python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+guarda = "$HOME/.local/bin/claude-contexto-guarda"
+def tem(evento, ferramenta=None):
+    return any(h["command"] == guarda for m in d["hooks"].get(evento, [])
+               if ferramenta is None or ferramenta in m.get("matcher", "").split("|")
+               or m.get("matcher") == "*"
+               for h in m["hooks"])
+faltam = [f for f in ("Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task",
+                      "Workflow", "Bash", "mcp__terminal__run_in_terminal",
+                      "mcp__ccd_session__hand_off_to_session",
+                      "mcp__ccd_session__start_session") if not tem("PreToolUse", f)]
+faltam += [e for e in ("PostToolUse", "UserPromptSubmit", "Stop") if not tem(e)]
+print(" ".join(faltam))' "$PACOTE"
+	[ "$status" -eq 0 ]
+	[ "$output" = "" ]
+	[ -x "$BATS_TEST_DIRNAME/../pacotes/bin/.local/bin/claude-contexto-guarda" ]
+}
+
 @test "o pacote fixa o modelo, o esforço e a janela da compactação" {
 	run python3 -c '
 import json, sys

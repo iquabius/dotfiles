@@ -10,6 +10,50 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Agent|Task|Workflow|Bash|mcp__terminal__run_in_terminal|mcp__ccd_session__hand_off_to_session|mcp__ccd_session__start_session",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/bin/claude-contexto-guarda",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/bin/claude-contexto-guarda",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/bin/claude-contexto-guarda",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.local/bin/claude-contexto-guarda",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "WorktreeCreate": [
