@@ -315,6 +315,17 @@ nao_sincronizou() {
 	nao_sincronizou
 }
 
+@test "o hook rodado no privado sem ~/.dotfiles não escreve o erro do cd" {
+	# Na instalação, o post-merge do privado chama este pelo ~/.dotfiles e,
+	# sem ele, só avisa que falta; a suíte o instala direto no clone.
+	privado
+	rm -rf "$HOME/.dotfiles"
+	muda ../up-privado leia.org
+	run git pull -q
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+}
+
 # aponta_para <script> <pacote bin> — o link em ~/.local/bin resolve para o
 # script daquele pacote bin.
 aponta_para() {
