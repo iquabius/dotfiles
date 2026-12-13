@@ -424,6 +424,7 @@ checkout do git: a que o stow dobra levaria o gerado para o checkout. O
 checkout se reconhece por um `.git` no alvo do link ou acima dele, sem
 perguntar ao git. O link para outra pasta, o repositório nu e a casa
 atrás de um link não contam, e o link que não se segue sai com 2.
+O arquivo comum que não se lê sai com 2 e "não consigo ler".
 O Cursor só carrega a regra global em projeto dentro do `$HOME`.
 Com `--conferir`, só compara e deixa os dois como estão: sai com 1 se
 algum dos dois falta ou difere da montagem e nenhum dá erro, dizendo qual

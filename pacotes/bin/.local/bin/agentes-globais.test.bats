@@ -264,6 +264,17 @@ setup() {
 	grep -qxF "$MARCA" casa-real/.codex/AGENTS.md
 }
 
+@test "o destino comum que não se lê sai com 2 e diz que não o lê" {
+	[ "$(id -u)" -ne 0 ] || skip "o root lê o arquivo sem permissão"
+	"$SCRIPT"
+	chmod 000 "$HOME/.codex/AGENTS.md"
+	run --separate-stderr "$SCRIPT"
+	chmod 600 "$HOME/.codex/AGENTS.md"
+	[ "$status" -eq 2 ]
+	[[ "$stderr" == *"não consigo ler $HOME/.codex/AGENTS.md"* ]]
+	[[ "$stderr" != *"não foi gerado"* ]]
+}
+
 @test "o arquivo com a marca se regrava" {
 	"$SCRIPT"
 	printf 'Regra nova.\n' >>publico.md

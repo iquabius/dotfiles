@@ -22,6 +22,7 @@
 #
 # Recusa também o destino atrás de uma pasta que é link para dentro de um
 # checkout.
+# O arquivo comum que não se lê sai com "não consigo ler".
 #
 # AGENTES_GLOBAIS_BASE troca o CLAUDE.md de partida (para os testes).
 # Sai com 0 ao concluir, 1 só no --conferir desatualizado e 2 em toda outra
@@ -195,6 +196,9 @@ fi
 recusa() {
     if [ -d "$1" ]; then
         erro "$1 é uma pasta"
+    fi
+    if [ -f "$1" ] && [ ! -L "$1" ] && [ ! -r "$1" ]; then
+        erro "não consigo ler $1"
     fi
     casa=$HOME
     while [ "$casa" != "${casa%/}" ]; do
