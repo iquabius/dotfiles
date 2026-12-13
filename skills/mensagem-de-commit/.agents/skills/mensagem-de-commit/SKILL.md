@@ -353,7 +353,8 @@ o git põe na aspa, na barra invertida e no caractere de controle, e o
 linhas com `+` ou `-` dentro de um bloco `@@`, o que a série
 acrescentou ou tirou desde a base, o retrato das tarefas que o git leva
 incluído; o `grep -a` não descarta a linha de um arquivo binário, mas o
-texto gravado noutra codificação (UTF-16, por exemplo) não casa.
+termo gravado numa codificação que não grava o ASCII como ASCII
+(UTF-16, por exemplo) não casa.
 Qualquer comando que falha para a varredura com erro (`set -euo
 pipefail`, no subshell), e só o `grep` que não acha nada (saída 1) passa
 como commit sem rastro; o `trap` apaga o diretório temporário também na
