@@ -2,10 +2,11 @@
 name: laco-de-operacao
 description: >-
   Fixa o laço de operação (ops-loop) de um agente que muda código, em
-  oito etapas: entender, especificar, testar, implementar, verificar,
-  revisar, commitar e mesclar. Cada etapa aponta para a skill que já a
-  rege, sem repeti-la: a revisao-rigorosa na revisão, a
-  mensagem-de-commit e a checagem-de-fatos no commit. A especificação e
+  oito etapas depois da que carrega o cartucho: entender, especificar,
+  testar, implementar, verificar, revisar, commitar e mesclar. Cada
+  etapa aponta para a skill que já a rege, sem repeti-la: a
+  revisao-rigorosa na revisão, a mensagem-de-commit e a
+  checagem-de-fatos no commit. A especificação e
   o teste têm encaixes que o cartucho do repositório preenche: os
   comandos de teste e de verificação, o formato dos cenários (OpenSpec,
   Gherkin, bats) e o TDD, ligado por padrão em mudança de
@@ -32,14 +33,16 @@ o formato dos cenários, a força do TDD) está no cartucho dele.
 Origem: o laço já existia espalhado, nas regras de ramo, revisão e
 commit dos repositórios do autor, no `git revisao pronto`, nos scripts
 de testes da revisão e nas skills `revisao-rigorosa`,
-`mensagem-de-commit` e `checagem-de-fatos`. Nenhuma instrução impunha o
-vermelho do TDD: o único portão era o verde, os testes passando antes da
-marca de revisão. As decisões que formam esta skill são do autor, de
-2026-12-05: a skill mora nos dotfiles e o cartucho em cada repositório;
-o TDD é um cartucho da etapa de teste, ligado por padrão; o vermelho só
-vale com a saída da execução; a força padrão, num repositório com portão
-de revisão, é o commit do teste antes do código; a sabotagem fica no
-cartucho.
+`mensagem-de-commit` e `checagem-de-fatos`. Nenhuma instrução impunha
+ver o vermelho do TDD na saída da execução: o `AGENTS.md` dos dotfiles
+pedia o teste antes da correção de um caso de borda e a cópia sabotada
+que todo teste novo tem de reprovar, e o único portão era o verde, os
+testes passando antes da marca de revisão. As decisões que formam esta
+skill são do autor, de 2026-12-05: a skill mora nos dotfiles e o
+cartucho em cada repositório; o TDD é um cartucho da etapa de teste,
+ligado por padrão; o vermelho só vale com a saída da execução; a força
+padrão, num repositório com portão de revisão, é o commit do teste
+antes do código; a sabotagem fica no cartucho.
 
 ## Postura
 
@@ -138,10 +141,10 @@ esperado e o obtido.
   ou a mudança não é necessária, ou o teste está errado. Pare e descubra
   qual, antes do código.
 - **A saída vai para a mensagem de commit**, como a
-  `mensagem-de-commit` já pede ("nomear o teste que falha no commit pai
+  `mensagem-de-commit` já pede ("Nomear o teste que falha no commit pai
   e passa neste"): o nome do teste, a linha da falha no commit pai,
   copiada da saída, e o resumo da execução verde neste commit. A linha
-  copiada passa pela autoconferência da `checagem-de-fatos` como
+  copiada passa pela autoconferência da `mensagem-de-commit` como
   qualquer outro fato da mensagem.
 - **O sha e o caminho na linha da falha vão marcados, com número.**
   Quando a linha copiada traz um sha, como nos testes que leem o git,
@@ -248,8 +251,9 @@ teste que falha.
 **7. Commitar.** Um commit por decisão, assim que cada grupo fica
 pronto, e não um só no fim: na força do portão, o teste da etapa 3 já
 saiu num commit, e o código sai noutro. A mensagem segue a
-`mensagem-de-commit`, com a autoconferência da `checagem-de-fatos`
-antes de mostrar o rascunho ou de commitar; do laço, ela leva o teste
+`mensagem-de-commit`, com a autoconferência dela, pelo cartucho de
+fatos que a `checagem-de-fatos` carrega, antes de mostrar o rascunho
+ou de commitar; do laço, ela leva o teste
 que falha no commit pai e passa neste, com a linha da saída, ou o
 motivo de o TDD estar desligado, ou o "No functional change.".
 
@@ -273,7 +277,10 @@ conduz" da `revisao-rigorosa`.
 - [ ] A sabotagem rodou onde o cartucho a exige.
 - [ ] A revisão deu o veredito, ou o cartucho a dispensa para este diff.
 - [ ] O relato lista o que ficou fora do HEAD, tirado do
-  `git status --short`, ou diz que nada ficou.
+  `git status --short`; onde o rastreador de tarefas tiver retrato no
+  git, da comparação dele com o do HEAD; onde ele guardar as tarefas
+  numa pasta local fora do git, das tarefas que a sessão mudou ali; ou
+  diz que nada ficou.
 
 ## Implementação
 
