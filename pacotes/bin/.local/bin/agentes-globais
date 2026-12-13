@@ -62,6 +62,9 @@ limpa() {
     fi
 }
 trap limpa EXIT
+# O dash, o sh do Debian, não roda o trap do EXIT quando um sinal o mata: o
+# exit no trap do sinal faz a limpeza rodar também aí.
+trap 'echo "agentes-globais: interrompido" >&2; exit 2' HUP INT TERM
 
 # O --conferir vale em qualquer posição antes de um --; o -h, o --help e a
 # opção desconhecida, só como primeiro argumento, como antes: depois do
@@ -232,14 +235,17 @@ recusa "$codex" "$tmp/codex"
 recusa "$cursor" "$tmp/cursor"
 
 # Os dois temporários se preparam antes de a primeira troca acontecer, para
-# uma falha na pasta de um não deixar o outro já trocado.
-prepara() {
-    mkdir -p "$(dirname "$1")" || erro "não consigo criar a pasta de $1"
-    mktemp "$(dirname "$1")/.agentes-globais.XXXXXX" ||
-        erro "não consigo gravar na pasta de $1"
-}
-novo_codex=$(prepara "$codex")
-novo_cursor=$(prepara "$cursor")
+# uma falha na pasta de um não deixar o outro já trocado. O nome de cada um
+# vai à variável que a limpeza apaga assim que o mktemp sai, e não depois
+# de uma função num subshell, que um sinal podia matar com o temporário já
+# criado e o nome ainda fora do alcance da limpeza; sobra a janela do
+# próprio mktemp.
+mkdir -p "$(dirname "$codex")" || erro "não consigo criar a pasta de $codex"
+novo_codex=$(mktemp "$(dirname "$codex")/.agentes-globais.XXXXXX") ||
+    erro "não consigo gravar na pasta de $codex"
+mkdir -p "$(dirname "$cursor")" || erro "não consigo criar a pasta de $cursor"
+novo_cursor=$(mktemp "$(dirname "$cursor")/.agentes-globais.XXXXXX") ||
+    erro "não consigo gravar na pasta de $cursor"
 cat "$tmp/codex" >"$novo_codex" || erro "não consigo gravar $novo_codex"
 cat "$tmp/cursor" >"$novo_cursor" || erro "não consigo gravar $novo_cursor"
 # As duas trocas são separadas: se a do Cursor falha depois da do Codex, o

@@ -433,8 +433,8 @@ em stderr. É erro, e não falta, o gerado que existe e não é arquivo comum
 (um FIFO prenderia a comparação) ou não se lê, o link cujo alvo não se
 alcança e o caminho que passa por algo que não é uma pasta que se
 percorre. Sai com 0 ao concluir, 1 só no `--conferir` desatualizado e 2
-em toda outra falha, e a saída tenta apagar os temporários ao lado dos
-destinos.
+em toda outra falha, também no HUP, no INT e no TERM, e a saída tenta
+apagar os temporários ao lado dos destinos.
 Sem parte, serve à máquina que só tem este repositório; uma camada por
 cima passa a parte dela.
 

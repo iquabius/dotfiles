@@ -296,6 +296,48 @@ setup() {
 	[ ! -e "$HOME/.cursor/rules/global.mdc" ]
 }
 
+@test "o sinal no meio da montagem não deixa a pasta temporária" {
+	mkdir t
+	mkfifo trava.md
+	# O 3>&- solta o descritor do bats, que senão espera o processo.
+	TMPDIR="$BATS_TEST_TMPDIR/t" "$SCRIPT" trava.md 2>/dev/null 3>&- &
+	pid=$!
+	for _ in $(seq 50); do
+		[ -n "$(ls -A t)" ] && break
+		sleep 0.1
+	done
+	[ -n "$(ls -A t)" ]
+	kill -TERM "$pid"
+	# Abre e fecha a FIFO para o awk preso nela terminar; sem leitor, o
+	# timeout solta a escrita.
+	timeout 5 sh -c ': >trava.md' || :
+	st=0
+	wait "$pid" || st=$?
+	[ "$st" -ne 0 ]
+	[ -z "$(ls -A t)" ]
+	[ ! -e "$HOME/.codex/AGENTS.md" ]
+}
+
+@test "o sinal entre o preparo e a troca não deixa temporário ao lado dos destinos" {
+	mkdir falso
+	# O mv falso avisa que começou e espera; o sinal chega ao script aí.
+	printf '#!/bin/sh\necho $$ >"%s/mv.pid"\nsleep 30\n' "$BATS_TEST_TMPDIR" >falso/mv
+	chmod +x falso/mv
+	PATH="$BATS_TEST_TMPDIR/falso:$PATH" "$SCRIPT" 2>/dev/null 3>&- &
+	pid=$!
+	for _ in $(seq 50); do
+		[ -s mv.pid ] && break
+		sleep 0.1
+	done
+	[ -s mv.pid ]
+	kill -TERM "$pid"
+	kill "$(cat mv.pid)"
+	st=0
+	wait "$pid" || st=$?
+	[ "$st" -ne 0 ]
+	[ -z "$(find "$HOME/.codex" "$HOME/.cursor" -name '.agentes-globais.*')" ]
+}
+
 @test "o arquivo com a marca se regrava" {
 	"$SCRIPT"
 	printf 'Regra nova.\n' >>publico.md
