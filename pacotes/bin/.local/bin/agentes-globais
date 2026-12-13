@@ -117,7 +117,7 @@ tmp=$(mktemp -d) || erro "não consigo criar a pasta temporária"
 for arquivo in "$base" "$@"; do
     # Pela entrada padrão, e não como argumento: o awk tomaria um nome como
     # comecou=1 por uma atribuição.
-    awk '/^@(~\/|\/|\.\/|\.\.\/)[^[:space:]]*$/ { next }
+    awk '/^@(~\/|\/|\.\/|\.\.\/)[^[:space:]]*[[:space:]]*$/ { next }
         !comecou && /^[[:space:]]*$/ { next }
         { comecou = 1; print }' <"$arquivo" >"$tmp/parte" ||
         erro "não consigo ler $arquivo"

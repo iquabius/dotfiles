@@ -205,6 +205,13 @@ setup() {
 	[[ "$stderr" == *"desatualizado"* ]]
 }
 
+@test "a importação por caminho com espaço no fim também sai" {
+	printf '@~/x.md \n@./y.md\t\n# Público\n' >publico.md
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	[ "$(cat "$HOME/.codex/AGENTS.md")" = "$(printf '%s\n\n# Público' "$MARCA")" ]
+}
+
 @test "o arquivo com a marca se regrava" {
 	"$SCRIPT"
 	printf 'Regra nova.\n' >>publico.md

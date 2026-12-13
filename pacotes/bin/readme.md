@@ -407,6 +407,7 @@ do script, seguido de cada parte, na ordem dos argumentos, com uma linha
 vazia entre elas. De cada uma saem as linhas que começam, na primeira
 coluna, por uma importação por caminho (`@~/`, `@/`, `@./`, `@../`) e não
 têm espaço, e as linhas em branco do começo; a que fica vazia não entra.
+O espaço no fim da linha da importação não conta.
 Grava a montagem, com uma marca de gerado na primeira linha do texto, em
 `~/.codex/AGENTS.md` e, depois do frontmatter `alwaysApply: true`, em
 `~/.cursor/rules/global.mdc`, os dois legíveis só pelo dono. Recusa, sem
