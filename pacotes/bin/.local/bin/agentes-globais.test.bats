@@ -17,6 +17,12 @@ setup() {
 	printf '@~/publico.md\n\n# Privado\n\n@autor fala assim.\n@~/outro.md\n@/abs.md\n@./rel.md\n@../acima.md\n@sozinho\nRegra privada.\n' >privado.md
 }
 
+# modo — os nove bits de permissão do ls, que o macOS também dá; o stat de
+# lá não tem o -c.
+modo() {
+	ls -ld "$1" | cut -c2-10
+}
+
 @test "sem parte, o Codex recebe a marca e o público, e o Cursor, o mesmo depois do frontmatter" {
 	run "$SCRIPT"
 	[ "$status" -eq 0 ]
@@ -335,6 +341,84 @@ setup() {
 	st=0
 	wait "$pid" || st=$?
 	[ "$st" -ne 0 ]
+	[ -z "$(find "$HOME/.codex" "$HOME/.cursor" -name '.agentes-globais.*')" ]
+}
+
+@test "o arquivo regravado guarda o modo que tinha" {
+	"$SCRIPT"
+	chmod 644 "$HOME/.codex/AGENTS.md"
+	printf 'Regra nova.\n' >>publico.md
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	grep -qx 'Regra nova.' "$HOME/.codex/AGENTS.md"
+	[ "$(modo "$HOME/.codex/AGENTS.md")" = rw-r--r-- ]
+	[ "$(modo "$HOME/.cursor/rules/global.mdc")" = rw------- ]
+}
+
+@test "o gerado só de leitura se regrava e continua só de leitura" {
+	"$SCRIPT"
+	chmod 444 "$HOME/.codex/AGENTS.md"
+	printf 'Regra nova.\n' >>publico.md
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	grep -qx 'Regra nova.' "$HOME/.codex/AGENTS.md"
+	[ "$(modo "$HOME/.codex/AGENTS.md")" = r--r--r-- ]
+	# O setuid sai, e o x do dono fica.
+	chmod 4755 "$HOME/.codex/AGENTS.md"
+	printf 'Outra regra.\n' >>publico.md
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	[ "$(modo "$HOME/.codex/AGENTS.md")" = rwxr-xr-x ]
+}
+
+@test "o modo que não se lê sai com 2 antes de trocar qualquer dos dois" {
+	"$SCRIPT"
+	printf 'Regra nova.\n' >>publico.md
+	mkdir falso
+	printf '#!/bin/sh\ncase "$2" in *global.mdc) exit 2 ;; esac\nexec %s "$@"\n' "$(command -v ls)" >falso/ls
+	chmod +x falso/ls
+	PATH="$BATS_TEST_TMPDIR/falso:$PATH" run --separate-stderr "$SCRIPT"
+	[ "$status" -eq 2 ]
+	[[ "$stderr" == *"não consigo ler o modo de $HOME/.cursor/rules/global.mdc"* ]]
+	run ! grep -q 'Regra nova' "$HOME/.codex/AGENTS.md"
+	run ! grep -q 'Regra nova' "$HOME/.cursor/rules/global.mdc"
+	[ "$(modo "$HOME/.cursor/rules/global.mdc")" = rw------- ]
+	[ -z "$(find "$HOME/.codex" "$HOME/.cursor" -name '.agentes-globais.*')" ]
+}
+
+# grupo — o gid do ls -n, que o macOS também dá.
+grupo() {
+	ls -ldn "$1" | awk '{ print $4 }'
+}
+
+@test "o arquivo regravado guarda o grupo que tinha" {
+	outro=
+	for g in $(id -G); do
+		[ "$g" = "$(id -g)" ] || outro=$g
+	done
+	[ -n "$outro" ] || skip "o usuário não tem um segundo grupo"
+	"$SCRIPT"
+	chgrp "$outro" "$HOME/.codex/AGENTS.md"
+	chmod 640 "$HOME/.codex/AGENTS.md"
+	printf 'Regra nova.\n' >>publico.md
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	grep -qx 'Regra nova.' "$HOME/.codex/AGENTS.md"
+	[ "$(grupo "$HOME/.codex/AGENTS.md")" = "$outro" ]
+	[ "$(modo "$HOME/.codex/AGENTS.md")" = rw-r----- ]
+}
+
+@test "o grupo que não se copia sai com 2 antes de trocar qualquer dos dois" {
+	"$SCRIPT"
+	printf 'Regra nova.\n' >>publico.md
+	mkdir falso
+	printf '#!/bin/sh\nexit 1\n' >falso/chgrp
+	chmod +x falso/chgrp
+	PATH="$BATS_TEST_TMPDIR/falso:$PATH" run --separate-stderr "$SCRIPT"
+	[ "$status" -eq 2 ]
+	[[ "$stderr" == *"não consigo dar a "*" o grupo de $HOME/.codex/AGENTS.md"* ]]
+	run ! grep -q 'Regra nova' "$HOME/.codex/AGENTS.md"
+	run ! grep -q 'Regra nova' "$HOME/.cursor/rules/global.mdc"
 	[ -z "$(find "$HOME/.codex" "$HOME/.cursor" -name '.agentes-globais.*')" ]
 }
 

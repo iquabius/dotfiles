@@ -410,15 +410,15 @@ têm espaço, e as linhas em branco do começo; a que fica vazia não entra.
 O espaço no fim da linha da importação não conta.
 Grava a montagem, com uma marca de gerado na primeira linha do texto, em
 `~/.codex/AGENTS.md` e, depois do frontmatter `alwaysApply: true`, em
-`~/.cursor/rules/global.mdc`, os dois legíveis só pelo dono. Recusa, sem
-gravar nenhum dos dois, o destino que é uma pasta, o arquivo comum sem a
-marca na linha dela (a primeira do Codex, a quinta do Cursor), que pode
-ter sido escrito à mão, e a pasta de destino que não se cria ou onde não
-se grava. Os dois temporários se preparam antes da primeira troca, e cada
-um entra no lugar por `mv`, que troca também um link simbólico antigo
-para um arquivo sem escrever no alvo dele; as duas trocas são separadas,
-e a falha na do Cursor, depois da do Codex, se termina rodando de novo
-depois de resolvida a causa.
+`~/.cursor/rules/global.mdc`, os dois legíveis só pelo dono ao nascer.
+Recusa, sem gravar nenhum dos dois, o destino que é uma pasta, o arquivo
+comum sem a marca na linha dela (a primeira do Codex, a quinta do Cursor),
+que pode ter sido escrito à mão, e a pasta de destino que não se cria ou
+onde não se grava. Os dois temporários se preparam antes da primeira
+troca, e cada um entra no lugar por `mv`, que troca também um link
+simbólico antigo para um arquivo sem escrever no alvo dele; as duas
+trocas são separadas, e a falha na do Cursor, depois da do Codex, se
+termina rodando de novo depois de resolvida a causa.
 Recusa também o destino atrás de uma pasta que é link para dentro de um
 checkout do git: a que o stow dobra levaria o gerado para o checkout. O
 checkout se reconhece por um `.git` no alvo do link ou acima dele, sem
@@ -426,6 +426,10 @@ perguntar ao git. O link para outra pasta, o repositório nu e a casa
 atrás de um link não contam, e o link que não se segue sai com 2.
 O arquivo comum que não se lê sai com 2 e "não consigo ler".
 A falha do `mkdir` e do `mktemp` traz a causa que o sistema der.
+O arquivo comum regravado guarda o grupo e o modo que tinha, também o só
+de leitura, sem os bits especiais (setuid, setgid, sticky); o que nasce
+ou troca um link sai legível só pelo dono. O modo que não se lê e o grupo
+que não se copia saem com 2, antes de trocar qualquer dos dois.
 O Cursor só carrega a regra global em projeto dentro do `$HOME`.
 Com `--conferir`, só compara e deixa os dois como estão: sai com 1 se
 algum dos dois falta ou difere da montagem e nenhum dá erro, dizendo qual

@@ -23,6 +23,8 @@
 # Recusa também o destino atrás de uma pasta que é link para dentro de um
 # checkout.
 # O arquivo comum que não se lê sai com "não consigo ler".
+# O arquivo comum regravado guarda o grupo e o modo que tinha, sem os bits
+# especiais (setuid, setgid, sticky).
 #
 # AGENTES_GLOBAIS_BASE troca o CLAUDE.md de partida (para os testes).
 # Sai com 0 ao concluir, 1 só no --conferir desatualizado e 2 em toda outra
@@ -246,8 +248,34 @@ novo_codex=$(mktemp "$(dirname "$codex")/.agentes-globais.XXXXXX") ||
 mkdir -p "$(dirname "$cursor")" || erro "não consigo criar a pasta de $cursor"
 novo_cursor=$(mktemp "$(dirname "$cursor")/.agentes-globais.XXXXXX") ||
     erro "não consigo gravar na pasta de $cursor"
-cat "$tmp/codex" >"$novo_codex" || erro "não consigo gravar $novo_codex"
-cat "$tmp/cursor" >"$novo_cursor" || erro "não consigo gravar $novo_cursor"
+
+# grava <montagem> <temporário> <destino> — o arquivo comum que já existe
+# passa o modo ao temporário depois da escrita: o 0644 que o autor deu fica
+# 0644, e o 0444 se regrava; o novo e o que troca um link saem 0600, o do
+# mktemp. Guarda a leitura, a escrita e a execução, e não os bits especiais:
+# o s e o t do ls são o x mais o bit, e o chmod +t num arquivo falha no
+# macOS. Guarda também o grupo, que o mv traria do temporário: o 0640 de
+# um grupo passaria a outro; o grupo que não se copia sai com 2. O modo e o
+# gid se leem do ls -n, porque o stat e o chmod --reference não são os
+# mesmos no macOS.
+grava() {
+    cat "$1" >"$2" || erro "não consigo gravar $2"
+    if [ -f "$3" ] && [ ! -L "$3" ]; then
+        # O ls que falha, com o arquivo sumido depois do -f, daria um modo
+        # vazio, e o chmod u=,g=,o= tiraria do gerado todos os bits.
+        # shellcheck disable=SC2012 # só o modo e o gid; o nome não se lê
+        listado=$(ls -ldn "$3") || erro "não consigo ler o modo de $3"
+        gid=$(echo "$listado" | awk '{ print $4 }')
+        chgrp "$gid" "$2" || erro "não consigo dar a $2 o grupo de $3"
+        bits=$(echo "$listado" | cut -c2-10 | sed 'y/stST/xx--/')
+        u=$(echo "$bits" | cut -c1-3 | tr -d -)
+        g=$(echo "$bits" | cut -c4-6 | tr -d -)
+        o=$(echo "$bits" | cut -c7-9 | tr -d -)
+        chmod "u=$u,g=$g,o=$o" "$2" || erro "não consigo dar a $2 o modo de $3"
+    fi
+}
+grava "$tmp/codex" "$novo_codex" "$codex"
+grava "$tmp/cursor" "$novo_cursor" "$cursor"
 # As duas trocas são separadas: se a do Cursor falha depois da do Codex, o
 # Codex já está novo, e rodar de novo termina a do Cursor.
 mv -f "$novo_codex" "$codex" || erro "não consigo trocar $codex"
