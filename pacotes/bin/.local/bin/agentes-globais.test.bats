@@ -275,6 +275,27 @@ setup() {
 	[[ "$stderr" != *"não foi gerado"* ]]
 }
 
+@test "a pasta que não se cria mostra também a causa" {
+	printf 'arquivo no lugar da pasta\n' >"$HOME/.codex"
+	run --separate-stderr "$SCRIPT"
+	[ "$status" -eq 2 ]
+	[[ "$stderr" == *"mkdir:"* ]]
+	[[ "$stderr" == *"não consigo criar a pasta de $HOME/.codex/AGENTS.md"* ]]
+}
+
+@test "a pasta onde o temporário não se cria mostra também a causa" {
+	[ "$(id -u)" -ne 0 ] || skip "o root grava na pasta sem permissão"
+	mkdir -p "$HOME/.codex"
+	chmod 555 "$HOME/.codex"
+	run --separate-stderr "$SCRIPT"
+	chmod 755 "$HOME/.codex"
+	[ "$status" -eq 2 ]
+	[[ "$stderr" == *"mktemp:"* ]]
+	[[ "$stderr" == *"não consigo gravar na pasta de $HOME/.codex/AGENTS.md"* ]]
+	[ ! -e "$HOME/.codex/AGENTS.md" ]
+	[ ! -e "$HOME/.cursor/rules/global.mdc" ]
+}
+
 @test "o arquivo com a marca se regrava" {
 	"$SCRIPT"
 	printf 'Regra nova.\n' >>publico.md

@@ -234,8 +234,8 @@ recusa "$cursor" "$tmp/cursor"
 # Os dois temporários se preparam antes de a primeira troca acontecer, para
 # uma falha na pasta de um não deixar o outro já trocado.
 prepara() {
-    mkdir -p "$(dirname "$1")" 2>/dev/null || erro "não consigo criar a pasta de $1"
-    mktemp "$(dirname "$1")/.agentes-globais.XXXXXX" 2>/dev/null ||
+    mkdir -p "$(dirname "$1")" || erro "não consigo criar a pasta de $1"
+    mktemp "$(dirname "$1")/.agentes-globais.XXXXXX" ||
         erro "não consigo gravar na pasta de $1"
 }
 novo_codex=$(prepara "$codex")
