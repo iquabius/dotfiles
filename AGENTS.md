@@ -75,8 +75,8 @@ mais se apoia, é rascunho, e a história dele se condensa antes do merge
    que o autor decide deixar de pé: `git revisao excecao -m "<motivo do
    autor>"`. O agente não decide isso sozinho.
 7. **Merge no main**, no checkout principal, sem rebase nem squash na
-   hora do merge; o `post-merge` roda ali o `stow -R bin` (*Onde a
-   mudança vale*):
+   hora do merge; o `post-merge` roda ali o `stow -R bin` quando o merge
+   muda o pacote `bin` (*Onde a mudança vale*):
 
    ```sh
    # no checkout principal, no main
