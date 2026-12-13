@@ -419,6 +419,11 @@ um entra no lugar por `mv`, que troca também um link simbólico antigo
 para um arquivo sem escrever no alvo dele; as duas trocas são separadas,
 e a falha na do Cursor, depois da do Codex, se termina rodando de novo
 depois de resolvida a causa.
+Recusa também o destino atrás de uma pasta que é link para dentro de um
+checkout do git: a que o stow dobra levaria o gerado para o checkout. O
+checkout se reconhece por um `.git` no alvo do link ou acima dele, sem
+perguntar ao git. O link para outra pasta, o repositório nu e a casa
+atrás de um link não contam, e o link que não se segue sai com 2.
 O Cursor só carrega a regra global em projeto dentro do `$HOME`.
 Com `--conferir`, só compara e deixa os dois como estão: sai com 1 se
 algum dos dois falta ou difere da montagem e nenhum dá erro, dizendo qual

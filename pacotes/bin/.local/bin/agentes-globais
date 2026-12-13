@@ -20,6 +20,9 @@
 # --conferir, não grava: compara os dois com a montagem e sai com 1 se
 # algum falta ou difere, dizendo qual em stderr.
 #
+# Recusa também o destino atrás de uma pasta que é link para dentro de um
+# checkout.
+#
 # AGENTES_GLOBAIS_BASE troca o CLAUDE.md de partida (para os testes).
 # Sai com 0 ao concluir, 1 só no --conferir desatualizado e 2 em toda outra
 # falha.
@@ -185,11 +188,37 @@ fi
 # que está na montagem dele (a 1 no Codex, a 5 no Cursor, depois do
 # frontmatter), contada da montagem para uma chave nova no frontmatter não
 # mudar a conta; a mesma linha noutro lugar não faz de um arquivo escrito à
-# mão um gerado.
+# mão um gerado. A pasta entre a casa e o destino que é link para dentro de
+# um checkout do git, como a que o stow dobra, levaria o gerado para o
+# checkout; o link para outra pasta, como a de outro disco, e a casa atrás
+# de um link (/home -> /var/home) não contam.
 recusa() {
     if [ -d "$1" ]; then
         erro "$1 é uma pasta"
     fi
+    casa=$HOME
+    while [ "$casa" != "${casa%/}" ]; do
+        casa=${casa%/}
+    done
+    p=$(dirname "$1")
+    while [ "$p" != "$casa" ] && [ "$p" != / ] && [ "$p" != . ]; do
+        # O checkout se reconhece por um .git (a pasta, ou o arquivo de uma
+        # worktree) no alvo do link ou acima dele, e não pelo git: o
+        # ambiente herdado (GIT_DIR, GIT_CEILING_DIRECTORIES) e o
+        # safe.directory fariam a consulta falhar, e o link passaria. O
+        # repositório nu não tem .git e não conta.
+        if [ -L "$p" ]; then
+            a=$(cd -P "$p" 2>/dev/null && pwd) || erro "não consigo seguir o link $p"
+            while :; do
+                if [ -e "$a/.git" ]; then
+                    erro "$p é um link para dentro de um checkout; o gerado cairia nele"
+                fi
+                [ "$a" != / ] || break
+                a=$(dirname "$a")
+            done
+        fi
+        p=$(dirname "$p")
+    done
     linha=$(grep -nxF -m 1 "$MARCA" "$2" | cut -d: -f1)
     if [ -f "$1" ] && [ ! -L "$1" ] && [ "$(sed -n "${linha}p" "$1")" != "$MARCA" ]; then
         erro "$1 não foi gerado pelo agentes-globais; mova-o antes"

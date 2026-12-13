@@ -212,6 +212,58 @@ setup() {
 	[ "$(cat "$HOME/.codex/AGENTS.md")" = "$(printf '%s\n\n# Público' "$MARCA")" ]
 }
 
+@test "a pasta do destino que é link para um checkout sai com 2 e não recebe nada" {
+	git init -q checkout
+	mkdir checkout/pacote
+	ln -s "$BATS_TEST_TMPDIR/checkout/pacote" "$HOME/.codex"
+	run --separate-stderr "$SCRIPT"
+	[ "$status" -eq 2 ]
+	[[ "$stderr" == *"$HOME/.codex é um link para dentro de um checkout"* ]]
+	[ -z "$(ls -A checkout/pacote)" ]
+	[ ! -e "$HOME/.cursor/rules/global.mdc" ]
+}
+
+@test "a busca do git limitada pelo ambiente não deixa passar o link para um checkout" {
+	git init -q checkout
+	mkdir checkout/pacote
+	ln -s "$BATS_TEST_TMPDIR/checkout/pacote" "$HOME/.codex"
+	GIT_CEILING_DIRECTORIES="$BATS_TEST_TMPDIR/checkout" run --separate-stderr "$SCRIPT"
+	[ "$status" -eq 2 ]
+	[[ "$stderr" == *"$HOME/.codex é um link para dentro de um checkout"* ]]
+	[ -z "$(ls -A checkout/pacote)" ]
+	# O checkout de outro dono, que o git recusa pelo safe.directory.
+	GIT_TEST_ASSUME_DIFFERENT_OWNER=1 run --separate-stderr "$SCRIPT"
+	[ "$status" -eq 2 ]
+	[[ "$stderr" == *"$HOME/.codex é um link para dentro de um checkout"* ]]
+	[ -z "$(ls -A checkout/pacote)" ]
+}
+
+@test "a pasta do destino que é link para fora de um checkout recebe o gerado" {
+	mkdir outro-disco
+	ln -s "$BATS_TEST_TMPDIR/outro-disco" "$HOME/.codex"
+	# Nem o repositório nu, que não é checkout, nem o GIT_DIR de um hook
+	# que chama o script contam.
+	git init -q --bare nu.git
+	ln -s "$BATS_TEST_TMPDIR/nu.git" "$HOME/.cursor"
+	git init -q outro-repo
+	GIT_DIR="$BATS_TEST_TMPDIR/outro-repo/.git" run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	grep -qxF "$MARCA" outro-disco/AGENTS.md
+	[ "$status" -eq 0 ]
+	grep -qxF "$MARCA" nu.git/rules/global.mdc
+}
+
+@test "a casa atrás de um link não conta como pasta do destino dobrada" {
+	mv "$HOME" casa-real
+	# A casa num checkout, como a de quem versiona o $HOME: só as pastas
+	# entre ela e o destino contam.
+	git init -q casa-real
+	ln -s "$BATS_TEST_TMPDIR/casa-real" "$HOME"
+	run "$SCRIPT"
+	[ "$status" -eq 0 ]
+	grep -qxF "$MARCA" casa-real/.codex/AGENTS.md
+}
+
 @test "o arquivo com a marca se regrava" {
 	"$SCRIPT"
 	printf 'Regra nova.\n' >>publico.md
