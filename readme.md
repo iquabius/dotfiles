@@ -163,12 +163,12 @@ até alguém pedir para renomeá-las.
 O fisher não vem versionado aqui; enquanto não for instalado à mão, o arquivo
 fica inerte (ver *5. Plugins do fish*).
 
-### O pacote `bin` pede o `~/.local/bin` antes do `stow`
+### Os pacotes `bin` e `asdf` pedem o `~/.local/bin` antes do `stow`
 
 Sem `~/.local/bin`, o Stow faz dele (ou do `~/.local`, quando este também
 falta) um symlink para dentro deste repo, e todo programa que gravasse ali
 gravaria aqui dentro. Por isso o `mkdir -p ~/.local/bin` vem antes do `stow
-bin` (ver *3. Aplicar os symlinks*).
+bin asdf` (ver *3. Aplicar os symlinks*).
 
 ### O pacote `claude` é só da máquina sem a camada privada
 
@@ -309,10 +309,10 @@ ele só avisa e pula o passo, e fora dos checkouts `~/.dotfiles` e
 Instale só os pacotes que fizerem sentido na máquina:
 
 ```bash
-cd ~/.dotfiles && stow fish emacs git tmux latexmk ytdlp asdf
+cd ~/.dotfiles && stow fish emacs git tmux latexmk ytdlp
 cd ~/.dotfiles && stow --no-folding vscode vscode-oss vscodium cursor
 mkdir -p -m 700 ~/.ssh && cd ~/.dotfiles && stow ssh
-mkdir -p ~/.local/bin && cd ~/.dotfiles && stow bin
+mkdir -p ~/.local/bin && cd ~/.dotfiles && stow bin asdf
 mkdir -p ~/.local/share && cd ~/.dotfiles && stow darkman   # (Linux)
 mkdir -p ~/.claude/hooks ~/.claude/agents && cd ~/.dotfiles && stow claude   # só sem a camada privada
 mkdir -p ~/.codex && cd ~/.dotfiles && stow codex   # só sem a camada privada
@@ -327,7 +327,7 @@ privada, quem o roda é ela, com a parte dela, depois de o
 `~/.codex/AGENTS.md` sair do pacote de lá: o script troca o link do stow
 por um arquivo.
 
-O `mkdir` vem antes do `stow ssh`, do `stow bin`, do `stow darkman`, do
+O `mkdir` vem antes do `stow ssh`, do `stow bin asdf`, do `stow darkman`, do
 `stow claude` e do `stow codex`. Sem o `~/.ssh`, o Stow faz dele um symlink para dentro deste
 repo, e as chaves e o `known_hosts` que se gravassem ali cairiam aqui dentro;
 sem o `~/.local/share`, cairia aqui o que os programas gravam nele. O darkman
@@ -412,7 +412,8 @@ Quando o `PATH` do executor inclui `~/.local/bin` e deixa de fora os
 shims, os comandos `node` e `npm` do pacote consultam o asdf para usar
 a versão do projeto. A seleção `system` procura o executável do sistema.
 Com o shim instalado, o asdf também precisa estar no `PATH`.
-Depois de integrar o pacote, rode `stow asdf` no checkout principal
+Depois de integrar o pacote, rode `stow asdf` no checkout principal,
+com o `~/.local/bin` já criado (ver *3. Aplicar os symlinks*),
 para criar os links e confira `node --version` e `npm --version` no projeto.
 
 O asdf não tem arquivo de plugins, e `asdf install` falha para ferramenta
