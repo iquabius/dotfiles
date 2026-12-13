@@ -2,7 +2,7 @@
 # agentes-globais: monta as instruções globais do Codex e do Cursor a partir
 # do CLAUDE.md global do pacote claude, que o Claude Code lê direto.
 #
-# Uso: agentes-globais [--conferir] [parte ...]
+# Uso: agentes-globais [--conferir] [--] [parte ...]
 #
 # A montagem é o CLAUDE.md do pacote claude seguido de cada parte, na ordem,
 # com uma linha vazia entre elas. De cada uma saem as linhas que são só uma
@@ -29,7 +29,7 @@ set -eu
 MARCA='<!-- Gerado pelo agentes-globais a partir do CLAUDE.md global; não edite. -->'
 
 uso() {
-    echo "uso: agentes-globais [--conferir] [parte ...]"
+    echo "uso: agentes-globais [--conferir] [--] [parte ...]"
 }
 
 erro() {
@@ -59,21 +59,42 @@ limpa() {
 }
 trap limpa EXIT
 
+# O --conferir vale em qualquer posição antes de um --; o -h, o --help e a
+# opção desconhecida, só como primeiro argumento, como antes: depois do
+# primeiro, também quando ele é o --conferir, o argumento com hífen é uma
+# parte.
 conferir=0
-case "${1-}" in
---conferir)
-    conferir=1
+opcoes=1
+primeiro=1
+n=$#
+while [ "$n" -gt 0 ]; do
+    arg=$1
     shift
-    ;;
--h | --help)
-    uso
-    exit 0
-    ;;
--*)
-    uso >&2
-    exit 2
-    ;;
-esac
+    n=$((n - 1))
+    if [ "$opcoes" -eq 1 ]; then
+        case "$primeiro:$arg" in
+        [01]:--)
+            opcoes=0
+            continue
+            ;;
+        [01]:--conferir)
+            conferir=1
+            primeiro=0
+            continue
+            ;;
+        1:-h | 1:--help)
+            uso
+            exit 0
+            ;;
+        1:-*)
+            uso >&2
+            exit 2
+            ;;
+        esac
+    fi
+    primeiro=0
+    set -- "$@" "$arg"
+done
 
 if [ -n "${AGENTES_GLOBAIS_BASE-}" ]; then
     base=$AGENTES_GLOBAIS_BASE

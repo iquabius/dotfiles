@@ -170,6 +170,41 @@ setup() {
 	[ "$(stat -c %a "$HOME/.cursor/rules/global.mdc")" = 600 ]
 }
 
+@test "--conferir vale também depois das partes" {
+	"$SCRIPT"
+	run --separate-stderr "$SCRIPT" privado.md --conferir
+	[ "$status" -eq 1 ]
+	[[ "$stderr" == *"desatualizado: $HOME/.codex/AGENTS.md"* ]]
+	run ! grep -q 'Regra privada' "$HOME/.codex/AGENTS.md"
+}
+
+@test "depois de --, o argumento que começa com hífen é uma parte" {
+	printf 'Do hífen.\n' >-parte.md
+	run "$SCRIPT" -- -parte.md
+	[ "$status" -eq 0 ]
+	[ "$(tail -n 1 "$HOME/.codex/AGENTS.md")" = "Do hífen." ]
+}
+
+@test "a parte cujo nome termina em -- ou em --conferir entra como arquivo" {
+	printf 'Dos dois pontos.\n' >x:--
+	printf 'Da conferência.\n' >x:--conferir
+	run "$SCRIPT" privado.md x:-- x:--conferir
+	[ "$status" -eq 0 ]
+	[ "$(tail -n 3 "$HOME/.codex/AGENTS.md")" = "$(printf 'Dos dois pontos.\n\nDa conferência.')" ]
+}
+
+@test "depois da primeira posição, o argumento com hífen é uma parte" {
+	printf 'Do hífen.\n' >-parte.md
+	printf 'Da ajuda.\n' >--help
+	run "$SCRIPT" privado.md -parte.md --help
+	[ "$status" -eq 0 ]
+	[ "$(tail -n 3 "$HOME/.codex/AGENTS.md")" = "$(printf 'Do hífen.\n\nDa ajuda.')" ]
+	"$SCRIPT"
+	run --separate-stderr "$SCRIPT" --conferir --help
+	[ "$status" -eq 1 ]
+	[[ "$stderr" == *"desatualizado"* ]]
+}
+
 @test "o arquivo com a marca se regrava" {
 	"$SCRIPT"
 	printf 'Regra nova.\n' >>publico.md

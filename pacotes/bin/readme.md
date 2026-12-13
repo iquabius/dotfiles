@@ -393,9 +393,15 @@ Monta as instruções globais do Codex e do Cursor, que não leem o
 `CLAUDE.md` global do Claude Code nem resolvem as importações dele.
 
 ```sh
-agentes-globais [--conferir] [parte ...]
+agentes-globais [--conferir] [--] [parte ...]
 ```
 
+O `--conferir` vale em qualquer posição antes de um `--`; o `-h`, o
+`--help` e a opção desconhecida, só como primeiro argumento. Depois do
+primeiro, também quando ele é o `--conferir`, ou depois de `--`, o
+argumento que começa com hífen é uma parte, salvo o `--conferir` antes de
+um `--` e o primeiro `--`, que em qualquer posição só separa as opções:
+o arquivo chamado `--` entra como `./--`.
 A montagem é o `pacotes/claude/.claude/CLAUDE.md`, achado pelo caminho real
 do script, seguido de cada parte, na ordem dos argumentos, com uma linha
 vazia entre elas. De cada uma saem as linhas que começam, na primeira
