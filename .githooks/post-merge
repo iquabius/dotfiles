@@ -5,9 +5,10 @@
 # CLAUDE.md.
 #
 # Serve aos dois repositórios: a este (~/.dotfiles) pelo core.hooksPath, e à
-# camada privada (~/.dotfiles-private) pelo post-merge de lá, que só chama
-# este. O skills-sync que ele roda é sempre o daqui, que liga as skills dos
-# dois.
+# camada privada (~/.dotfiles-private) pelo post-merge de lá, que chama
+# este e depois, quando a parte de lá muda, confere a montagem do Codex e
+# do Cursor com ela. O skills-sync que ele roda é sempre o daqui, que liga
+# as skills dos dois.
 #
 # Script novo no bin/.local/bin de um pacote bin vira link em ~/.local/bin
 # pelo stow -R bin, e o link de script que o pull apagou sai. Sem isso, a
