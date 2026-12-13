@@ -155,7 +155,9 @@ if [ "$conferir" -eq 1 ]; then
     # falta <arquivo> — o arquivo não existe, nem como link, e a primeira
     # pasta acima dele que existe se percorre. Numa pasta que não se
     # percorre, ou com um link cujo alvo não se alcança, não se sabe o que
-    # há ali: é erro de leitura, e gerar de novo não resolve.
+    # há ali: é erro de leitura, e gerar de novo não resolve. Sem ~/.cursor,
+    # a primeira pasta que existe é a casa, e o global.mdc falta; com
+    # ~/.cursor/rules em modo 000, ele pode estar lá, e o cmp não o alcança.
     falta() {
         { [ -e "$1" ] || [ -L "$1" ]; } && return 1
         p=$(dirname "$1")
