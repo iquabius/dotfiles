@@ -275,11 +275,14 @@ ramo principal, cada um barato porque o artefato é curto:
    que um commit posterior tornou falso ou descreve o estado de antes da
    condensação.
 
-Onde o repositório tiver um, um portão mecânico roda antes do 1 e não
-custa nada: um hook de pre-commit, ou um que roda antes da ferramenta,
-que confere que todo sha citado resolve, todo caminho citado existe,
-todo id de tarefa e número de decisão existe e os sobrenomes de uma
-fonte citada por autor e ano batem com a entrada dela na bibliografia.
+Onde o repositório tiver um, um portão mecânico roda quando o commit é
+pedido, depois do 1, e não custa nada: um hook de `commit-msg`, que
+recebe a mensagem (o de pre-commit roda antes de o git obter a
+mensagem, e não a recebe), ou um que roda antes da ferramenta que
+chama o commit, que confere que todo sha citado resolve, todo caminho
+citado existe, todo id de tarefa e número de decisão existe e os
+sobrenomes de uma fonte citada por autor e ano batem com a entrada
+dela na bibliografia.
 Ele pega o sha inventado, o caminho errado e o coautor errado, e não o
 verbo, a atribuição nem a contagem.
 
