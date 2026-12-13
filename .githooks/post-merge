@@ -1,7 +1,8 @@
 #!/bin/sh
 # Depois de um pull (ou merge), deixa os links do pacote bin iguais ao
 # repositório e as skills ligadas iguais ao perfil, e avisa quando as
-# instruções globais do Codex e do Cursor ficaram para trás do CLAUDE.md.
+# instruções globais do Codex e do Cursor podem ter ficado para trás do
+# CLAUDE.md.
 #
 # Serve aos dois repositórios: a este (~/.dotfiles) pelo core.hooksPath, e à
 # camada privada (~/.dotfiles-private) pelo post-merge de lá, que só chama
@@ -86,9 +87,11 @@ fi
 # agentes-globais grava e que não se refaz sozinha. Sem a camada privada, o
 # --conferir diz se ela ficou para trás (e o que rodar); com ela, a montagem
 # leva a parte de lá, que este hook não conhece, e o aviso só lembra de
-# refazê-la. Só no checkout público, o único que tem este CLAUDE.md. A
-# saída do --conferir não para o hook: o skills-sync roda do mesmo jeito.
+# refazê-la. Só no checkout público, o único que tem este CLAUDE.md, e só
+# com ~/.codex ou ~/.cursor: sem os dois, não há montagem a ficar para trás.
+# A saída do --conferir não para o hook: o skills-sync roda do mesmo jeito.
 if [ "$aqui" = "$(cd "$publico" 2>/dev/null && pwd -P)" ] &&
+    { [ -d "$HOME/.codex" ] || [ -d "$HOME/.cursor" ]; } &&
     mudou pacotes/claude/.claude/CLAUDE.md; then
     if [ -d "$privado" ]; then
         echo "post-merge: o CLAUDE.md global mudou; monte de novo as" \

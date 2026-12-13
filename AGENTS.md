@@ -168,7 +168,12 @@ novo em `pacotes/bin/.local/bin/` chega ao `PATH` pelo `stow -R bin`,
 que o `post-merge` roda, aqui e na camada privada, depois de todo merge
 sem conflito no `~/.dotfiles` ou no `~/.dotfiles-private` que muda o
 pacote `bin`, e não numa worktree; sem `~/.local/bin`, ele só avisa e
-pula o stow.
+pula o stow. O merge sem conflito que muda o
+`pacotes/claude/.claude/CLAUDE.md` faz o `post-merge` do checkout
+público, com `~/.codex` ou `~/.cursor`, rodar o
+`agentes-globais --conferir`, que diz se as instruções do Codex e do
+Cursor ficaram para trás; com a camada privada, ele só lembra de
+montá-las de novo com a parte de lá.
 
 ## Testes
 

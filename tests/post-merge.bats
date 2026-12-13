@@ -95,12 +95,29 @@ nao_sincronizou() {
 }
 
 @test "pull que muda o CLAUDE.md global, sem a camada privada, roda o agentes-globais --conferir" {
+	mkdir "$HOME/.codex"
 	muda ../up pacotes/claude/.claude/CLAUDE.md
 	git pull -q
 	[ "$(cat "$AGENTES_LOG")" = "--conferir" ]
 }
 
+@test "pull que muda o CLAUDE.md global, só com o Cursor, também confere" {
+	mkdir "$HOME/.cursor"
+	muda ../up pacotes/claude/.claude/CLAUDE.md
+	git pull -q
+	[ "$(cat "$AGENTES_LOG")" = "--conferir" ]
+}
+
+@test "pull que muda o CLAUDE.md global, sem Codex nem Cursor, não confere nem avisa" {
+	muda ../up pacotes/claude/.claude/CLAUDE.md
+	run git pull -q
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+	[ ! -e "$AGENTES_LOG" ]
+}
+
 @test "o --conferir que acusa o gerado atrasado não impede o skills-sync" {
+	mkdir "$HOME/.codex"
 	muda ../up pacotes/claude/.claude/CLAUDE.md
 	muda ../up skills/b/SKILL.md
 	AGENTES_FALHA=1 run git pull -q
@@ -110,12 +127,14 @@ nao_sincronizou() {
 }
 
 @test "pull que não muda o CLAUDE.md global não roda o agentes-globais" {
+	mkdir "$HOME/.codex"
 	muda ../up leia.org
 	git pull -q
 	[ ! -e "$AGENTES_LOG" ]
 }
 
 @test "pull que muda o CLAUDE.md global, com a camada privada, só avisa" {
+	mkdir "$HOME/.codex"
 	privado
 	cd "$HOME/.dotfiles"
 	muda ../up pacotes/claude/.claude/CLAUDE.md
@@ -324,6 +343,19 @@ nao_sincronizou() {
 	run git pull -q
 	[ "$status" -eq 0 ]
 	[ -z "$output" ]
+}
+
+@test "no privado sem ORIG_HEAD, o hook não confere o CLAUDE.md global" {
+	# Sem ORIG_HEAD, o mudou dá verdadeiro para todo caminho: só a guarda do
+	# checkout público segura o aviso no privado.
+	mkdir "$HOME/.codex"
+	privado
+	muda ../up-privado leia.org
+	git pull -q
+	git update-ref -d ORIG_HEAD
+	run .git/hooks/post-merge 0
+	[[ "$output" != *"CLAUDE.md global mudou"* ]]
+	[ ! -e "$AGENTES_LOG" ]
 }
 
 # aponta_para <script> <pacote bin> — o link em ~/.local/bin resolve para o

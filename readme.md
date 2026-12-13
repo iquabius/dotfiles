@@ -297,7 +297,8 @@ O `post-merge` roda o `stow -R bin`, daqui e da camada privada, depois do
 pull que muda o pacote `bin` de um dos dois, o `skills-sync` depois do
 pull que muda as skills, os perfis ou o próprio `skills-sync` (ver *Skills
 de agente*), e o `agentes-globais --conferir` depois do pull que muda o
-`pacotes/claude/.claude/CLAUDE.md` (com a camada privada, só avisa). O git
+`pacotes/claude/.claude/CLAUDE.md`, na máquina com `~/.codex` ou
+`~/.cursor` (com a camada privada, só avisa). O git
 não o chama no merge com conflito nem no pull `--rebase` que reaplica
 commits locais. Sem `~/.local/bin` ou sem o `.profile.local`,
 ele só avisa e pula o passo, e fora dos checkouts `~/.dotfiles` e
