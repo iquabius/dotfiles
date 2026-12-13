@@ -8,7 +8,7 @@ máquinas pessoais têm.
 > As instruções abaixo cobrem **macOS** e **Linux**. Comandos específicos de um
 > ou de outro estão marcados com **(macOS)** e **(Linux)**. Os passos de Linux
 > foram feitos e verificados no openSUSE Tumbleweed com fish 4.8 — em outra
-> distro só muda o gerenciador de pacotes.
+> distro muda ao menos o gerenciador de pacotes.
 
 ## Como está montado
 
