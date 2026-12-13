@@ -67,7 +67,8 @@ repositório.
   Nunca o "Merge branch '<ramo>'" que o git escreve sozinho: o
   `git-assunto-merge` o recusa e deixa o merge por concluir. O que já
   saiu assim e não foi enviado se conserta com `git commit --amend -m`,
-  que mantém os pais.
+  que mantém os pais, onde o `AGENTS.md` do repositório permite o amend
+  no ramo principal; onde não, o conserto é do autor.
 - Antes de dizer que terminou, que nada ficou em aberto ou que a sessão
   pode ser arquivada, e em todo relatório final a outra sessão, liste o
   que a sessão escreveu e ainda está fora do HEAD: cada caminho e cada

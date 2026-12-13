@@ -65,6 +65,10 @@ Carregue-o antes de mudar o global ou de auditá-lo (skill
 - O assunto do merge é "Mescla o ramo <ramo>: <o que o ramo traz>" desde
   2026-11-12; o "Junta o ramo" dos merges anteriores é a forma antiga, que
   o `git-assunto-merge` ainda aceita com o que o ramo traz.
+- O amend do merge ainda não enviado com o assunto errado vale só onde o
+  `AGENTS.md` do repositório permite o amend no ramo principal (decisão
+  de 2026-12-12): os dos dotfiles proíbem o `--amend` no que já está no
+  `main`, e o global não pode mandar o contrário.
 - Um commit por decisão do autor, nunca a sessão ou a rodada (decisão de
   2026-11-03): dividir no fim pede um script escrito na hora, porque o
   `git commit -- <arquivos>` grava o arquivo inteiro.
