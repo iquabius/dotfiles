@@ -142,6 +142,21 @@ else
     dir="$repo/.claude/worktrees/${pasta//\//+}"
 fi
 
+# destino [retomada|desfeita] — o que é da worktree de $dir: de quem a retoma
+# ou de quem a desfaz. Registra o pedido, se nada o foi antes, e imprime o
+# que vale. O registro é um link no git dir dela, porque o ln -s cria, ou
+# falha se já existe, numa operação só: de duas sessões que chegam juntas, a
+# primeira decide, e a outra lê o que ficou decidido. Nada se imprime sem a
+# worktree, ou se o link não se pôde criar (o git dir sem escrita), e aí
+# ninguém a retoma nem a desfaz. O --git-dir, e não o -C: na pasta já sem o
+# .git, o -C acharia o do checkout principal.
+destino() {
+    local g
+    g="$(git --git-dir="$dir/.git" rev-parse --absolute-git-dir 2>/dev/null)" || return 0
+    [ -z "${1-}" ] || ln -s "$1" "$g/claude-worktree-destino" 2>/dev/null || true
+    readlink "$g/claude-worktree-destino" || true
+}
+
 # Fora da pasta irmã, o nome de uma worktree que existe a retoma, como na
 # criação embutida: o Claude chama o hook antes de procurá-la. Só a
 # worktree registrada deste repositório, com a raiz na pasta; o ramo que
@@ -151,6 +166,10 @@ if [ "$sibling" = 0 ] && [ -d "$dir" ] &&
     [ "$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" = \
         "$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)" ] &&
     [ "$dir" != "$repo" ]; then
+    if [ "$(destino retomada)" != retomada ]; then
+        echo "worktree-sibling-dir: não retomei a worktree $dir: outra sessão, cuja criação falhou, a está desfazendo, ou o git dir dela não aceita escrita; tente de novo e, se ela continuar ali, confira o que há nela e no ramo antes de removê-la" >&2
+        exit 1
+    fi
     printf '%s\n' "$dir"
     exit 0
 fi
@@ -205,10 +224,31 @@ fi
 # worktree registrada quando um post-checkout falha); a worktree na pasta
 # só sai se está no ramo desta tentativa, e não no de outra criação que
 # chegou antes à mesma pasta.
+#
+# A worktree que outra sessão de mesmo nome já retomou não se desfaz, nem o
+# ramo, mesmo que ela já esteja noutro: o trabalho dela iria junto. Esta
+# criação termina de montá-la para a outra e só então sai com erro. Se o que
+# falhou foi a marca abaixo, ela fica sem a marca, e o worktree-remove.sh, ao
+# removê-la, deixa o ramo, com aviso.
 git -C "$repo" branch --no-track "$branch" "$base_ref" >&2 || exit 1
+retida=0
 desfaz() {
+    local vale g
     if [ "$(git -C "$dir" branch --show-current 2>/dev/null)" = "$branch" ]; then
-        git -C "$repo" worktree remove --force "$dir" >&2 || true
+        vale="$(destino desfeita)"
+    else
+        vale="$(destino)"
+        [ "$vale" = retomada ] || vale=""
+    fi
+    if [ "$vale" = retomada ]; then
+        echo "worktree-sibling-dir: a criação falhou, mas outra sessão já retomou a worktree $dir, que fica com ela" >&2
+        retida=1
+        return 0
+    fi
+    # A worktree que o git não conseguiu remover volta a poder ser retomada.
+    if [ "$vale" = desfeita ] && ! git -C "$repo" worktree remove --force "$dir" >&2; then
+        g="$(git --git-dir="$dir/.git" rev-parse --absolute-git-dir 2>/dev/null)" &&
+            rm -f "$g/claude-worktree-destino"
     fi
     git -C "$repo" branch -D "$branch" >&2 ||
         echo "worktree-sibling-dir: o ramo '$branch' ficou" >&2
@@ -270,4 +310,5 @@ if [ "$sibling" = 1 ] && [ -f "$repo/.vercel/project.json" ]; then
     copia .vercel/project.json
 fi
 
+[ "$retida" = 0 ] || exit 1
 printf '%s\n' "$dir"
