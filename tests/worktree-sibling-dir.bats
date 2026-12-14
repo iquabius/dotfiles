@@ -536,3 +536,62 @@ git switch -q -c outro"
 	[ -z "$output" ]
 	[ ! -L "$OUTRO/.git/claude-worktree-destino" ]
 }
+
+# no_checkout <comandos> — roda os comandos no post-checkout do $OUTRO, que o
+# git chama no fim do worktree add, logo antes de o hook gravar a marca do
+# ramo na configuração: a trava posta ali pega essa gravação, e não as
+# anteriores.
+no_checkout() {
+	printf '#!/bin/sh\ncd "%s/.git" || exit 1\n%s\n' "$OUTRO" "$1" >"$OUTRO/.git/hooks/post-checkout"
+	chmod +x "$OUTRO/.git/hooks/post-checkout"
+}
+
+@test "a trava do .git/config que outro processo solta logo não derruba a criação" {
+	no_checkout 'touch config.lock'
+	# O sleep de fachada solta a trava quando o hook espera por ela, e não
+	# depois de um tempo, que numa máquina lenta passaria antes da gravação.
+	mkdir fachada
+	printf '#!/bin/sh\nrm "%s"\n' "$OUTRO/.git/config.lock" >fachada/sleep
+	chmod +x fachada/sleep
+	PATH="$PWD/fachada:$PATH"
+	cria "$OUTRO" disputada
+	[ "$status" -eq 0 ]
+	[ "$output" = "$OUTRO/.claude/worktrees/disputada" ]
+	[ "$(git -C "$OUTRO" config --get branch.worktree-disputada.claudeWorktree)" = "$(git -C "$output" rev-parse --path-format=absolute --absolute-git-dir)" ]
+}
+
+@test "a trava do .git/config que nunca sai falha em tempo limitado, desfaz tudo e não a apaga" {
+	no_checkout 'touch config.lock'
+	SECONDS=0
+	cria "$OUTRO" travada
+	[ "$SECONDS" -lt 30 ]
+	[ "$status" -eq 1 ]
+	[ -z "$output" ]
+	[[ $stderr == *"continua travada"*"$OUTRO/.git/config.lock"* ]] || false
+	[ -e "$OUTRO/.git/config.lock" ]
+	[ ! -e "$OUTRO/.claude/worktrees/travada" ]
+	[ -z "$(git -C "$OUTRO" branch --list worktree-travada)" ]
+	[ "$(git -C "$OUTRO" worktree list --porcelain | grep -c '^worktree ')" -eq 1 ]
+}
+
+@test "a trava que o git não pode criar, sem outro processo, falha sem esperar por ela" {
+	no_checkout 'chmod 555 .'
+	cria "$OUTRO" sem-permissao
+	chmod 755 "$OUTRO/.git"
+	[ "$status" -eq 1 ]
+	[[ $stderr == *"could not lock config file"*"Permission denied"* ]] || false
+	[[ $stderr != *"continua travada"* ]] || false
+}
+
+@test "a trava que nunca sai não desfaz a worktree que outra sessão retomou durante a espera" {
+	no_checkout 'touch config.lock'
+	mkdir fachada
+	printf '#!/bin/sh\n%s\nexec /bin/sleep 1\n' "$(segunda mesma)" >fachada/sleep
+	chmod +x fachada/sleep
+	PATH="$PWD/fachada:$PATH"
+	cria "$OUTRO" mesma
+	[ "$status" -eq 1 ]
+	[ "$(cat segunda.rc)" -eq 0 ]
+	[ "$(cat "$OUTRO/.claude/worktrees/mesma/arquivo")" = trabalho ]
+	[[ $stderr == *"outra sessão já retomou"* ]] || false
+}

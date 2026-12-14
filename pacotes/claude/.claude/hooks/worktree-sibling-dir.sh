@@ -262,7 +262,30 @@ git -C "$repo" worktree add "$dir" "$branch" >&2 || desfaz
 # leva a configuração ao nome novo.
 gitdir="$(git -C "$dir" rev-parse --path-format=absolute --absolute-git-dir)" || desfaz
 printf '%s\n' "$branch" >"$gitdir/claude-worktree-branch" || desfaz
-git -C "$repo" config "branch.$branch.claudeWorktree" "$gitdir" || desfaz
+
+# O git config desiste na hora quando outro processo tem o config.lock, o que
+# acontece com duas sessões criadas juntas no mesmo repositório. A trava
+# ocupada se espera, por uns 5 segundos; outro erro falha na primeira vez. A
+# trava nunca se apaga aqui: só uma pessoa sabe se o dono dela morreu. O
+# LC_ALL=C fixa o texto do erro, que é o que distingue a trava ocupada ("File
+# exists") da que o git não pôde criar. Ele vai pelo env, e não na frente do
+# git: dentro do $( ), o bash do Homebrew, ao repor o próprio locale, às
+# vezes cai com falha de segmentação no macOS.
+marca_ramo() {
+    local erro fim=$((SECONDS + 5))
+    until erro="$(env LC_ALL=C git -C "$repo" config "branch.$branch.claudeWorktree" "$gitdir" 2>&1)"; do
+        if [[ $erro != *"could not lock config file"*": File exists" ]]; then
+            printf '%s\n' "$erro" >&2
+            return 1
+        elif [ "$SECONDS" -ge "$fim" ]; then
+            printf '%s\n' "$erro" >&2
+            echo "worktree-sibling-dir: a configuração do repositório continua travada por outro processo; se nenhum git está rodando nele, apague $comum/config.lock" >&2
+            return 1
+        fi
+        sleep 0.1
+    done
+}
+marca_ramo || desfaz
 
 # copia <caminho relativo> — do checkout principal à worktree, sem copiar um
 # link (a worktree editaria o que ele aponta), sem passar
