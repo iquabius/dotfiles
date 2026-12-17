@@ -404,3 +404,194 @@ origem() {
 	[ "$status" -eq 0 ]
 	[ "$output" = "$OUTRO/.claude/worktrees/isolada" ]
 }
+
+# segunda <nome> — os comandos que, rodados por um hook do git ou por um
+# programa de fachada no meio da criação, fazem, uma vez só, o papel de outra
+# sessão que cria a worktree de mesmo nome no $OUTRO e começa a trabalhar
+# nela. A saída e o status dela ficam em segunda.out e segunda.rc.
+segunda() {
+	SCRIPT="$(cd "${SCRIPT%/*}" && pwd)/${SCRIPT##*/}"
+	cat <<-FIM
+		if [ ! -e "$PWD/segunda.out" ]; then
+			: >"$PWD/segunda.out"
+			echo '{"cwd":"$OUTRO","name":"$1"}' | '$SCRIPT' >"$PWD/segunda.out" 2>"$PWD/segunda.err"
+			echo \$? >"$PWD/segunda.rc"
+			wt=\$(cat "$PWD/segunda.out")
+			[ -z "\$wt" ] || echo trabalho >"\$wt/arquivo"
+		fi
+	FIM
+}
+
+# checkout_que_falha [comandos] — o post-checkout do $OUTRO roda os comandos e
+# falha, e com ele a criação, com a worktree já registrada. O git o roda com o
+# GIT_DIR da worktree, que os comandos não herdam.
+checkout_que_falha() {
+	printf '#!/bin/sh\nunset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE\n%s\nexit 1\n' "${1-}" >"$OUTRO/.git/hooks/post-checkout"
+	chmod +x "$OUTRO/.git/hooks/post-checkout"
+}
+
+# git_de_fachada <comandos> — põe na frente do PATH um git que roda os
+# comandos antes do git worktree remove, e é o de verdade no resto.
+git_de_fachada() {
+	mkdir -p fachada
+	cat >fachada/git <<-FIM
+		#!/bin/sh
+		case " \$* " in
+		*" worktree remove "*)
+			$1
+			;;
+		esac
+		exec "$(command -v git)" "\$@"
+	FIM
+	chmod +x fachada/git
+	PATH="$PWD/fachada:$PATH"
+}
+
+@test "a criação que falha não desfaz a worktree que outra sessão já retomou, e termina de montá-la" {
+	echo .env >"$OUTRO/.gitignore"
+	echo .env >"$OUTRO/.worktreeinclude"
+	echo segredo >"$OUTRO/.env"
+	checkout_que_falha "$(segunda mesma)"
+	cria "$OUTRO" mesma
+	[ "$status" -eq 1 ]
+	[ -z "$output" ]
+	mesma="$OUTRO/.claude/worktrees/mesma"
+	[ "$(cat segunda.out)" = "$mesma" ]
+	[ "$(cat "$mesma/arquivo")" = trabalho ]
+	[[ $stderr == *"outra sessão já retomou"* ]] || false
+	[ "$(git -C "$mesma" branch --show-current)" = worktree-mesma ]
+	[ "$(cat "$mesma/.env")" = segredo ]
+	[ -n "$(git -C "$OUTRO" config --get branch.worktree-mesma.claudeWorktree)" ]
+	# E a worktree que ficou se retoma de novo.
+	cria "$OUTRO" mesma
+	[ "$status" -eq 0 ]
+	[ "$output" = "$mesma" ]
+}
+
+@test "a criação que falha não apaga o ramo da worktree retomada que já está noutro ramo" {
+	checkout_que_falha "$(segunda mesma)
+cd '$OUTRO/.claude/worktrees/mesma' || exit 1
+[ \"\$(git branch --show-current)\" = worktree-mesma ] || exit 1
+git commit -q --allow-empty -m 'trabalho da segunda'
+git switch -q -c outro"
+	cria "$OUTRO" mesma
+	[ "$status" -eq 1 ]
+	[ "$(git -C "$OUTRO/.claude/worktrees/mesma" branch --show-current)" = outro ]
+	[ "$(git -C "$OUTRO" log -1 --format=%s worktree-mesma)" = "trabalho da segunda" ]
+}
+
+@test "a worktree que a criação já está desfazendo não se retoma" {
+	checkout_que_falha
+	git_de_fachada "$(segunda desfeita)"
+	cria "$OUTRO" desfeita
+	[ "$status" -eq 1 ]
+	[ "$(cat segunda.rc)" -eq 1 ]
+	[ ! -s segunda.out ]
+	grep -q "não retomei a worktree" segunda.err
+	[ ! -e "$OUTRO/.claude/worktrees/desfeita" ]
+	[ -z "$(git -C "$OUTRO" branch --list worktree-desfeita)" ]
+}
+
+@test "a worktree que o git não conseguiu desfazer volta a poder ser retomada" {
+	checkout_que_falha
+	git_de_fachada 'exit 1'
+	cria "$OUTRO" teimosa
+	[ "$status" -eq 1 ]
+	cria "$OUTRO" teimosa
+	[ "$status" -eq 0 ]
+	[ "$output" = "$OUTRO/.claude/worktrees/teimosa" ]
+}
+
+@test "sem poder registrar o destino, ninguém retoma nem desfaz a worktree" {
+	checkout_que_falha 'chmod 555 "$(git -C "$PWD" rev-parse --absolute-git-dir)"'
+	cria "$OUTRO" fechada
+	primeira="$status"
+	cria "$OUTRO" fechada
+	chmod 755 "$OUTRO/.git/worktrees/fechada"
+	[ "$primeira" -eq 1 ]
+	[ -e "$OUTRO/.claude/worktrees/fechada/.git" ]
+	[ "$status" -eq 1 ]
+	[ -z "$output" ]
+	[[ $stderr == *"não retomei a worktree"* ]] || false
+}
+
+@test "a worktree que perde o .git no meio da retomada não se retoma, nem deixa registro no checkout principal" {
+	cria "$OUTRO" sumindo
+	mkdir fachada
+	cat >fachada/git <<-FIM
+		#!/bin/sh
+		case "\$*" in
+		"-C $OUTRO/.claude/worktrees/sumindo rev-parse --path-format=absolute --git-common-dir")
+			"$(command -v git)" "\$@"
+			rm "$OUTRO/.claude/worktrees/sumindo/.git"
+			exit 0
+			;;
+		esac
+		exec "$(command -v git)" "\$@"
+	FIM
+	chmod +x fachada/git
+	PATH="$PWD/fachada:$PATH"
+	cria "$OUTRO" sumindo
+	[ "$status" -eq 1 ]
+	[ -z "$output" ]
+	[ ! -L "$OUTRO/.git/claude-worktree-destino" ]
+}
+
+# no_checkout <comandos> — roda os comandos no post-checkout do $OUTRO, que o
+# git chama no fim do worktree add, logo antes de o hook gravar a marca do
+# ramo na configuração: a trava posta ali pega essa gravação, e não as
+# anteriores.
+no_checkout() {
+	printf '#!/bin/sh\ncd "%s/.git" || exit 1\n%s\n' "$OUTRO" "$1" >"$OUTRO/.git/hooks/post-checkout"
+	chmod +x "$OUTRO/.git/hooks/post-checkout"
+}
+
+@test "a trava do .git/config que outro processo solta logo não derruba a criação" {
+	no_checkout 'touch config.lock'
+	# O sleep de fachada solta a trava quando o hook espera por ela, e não
+	# depois de um tempo, que numa máquina lenta passaria antes da gravação.
+	mkdir fachada
+	printf '#!/bin/sh\nrm "%s"\n' "$OUTRO/.git/config.lock" >fachada/sleep
+	chmod +x fachada/sleep
+	PATH="$PWD/fachada:$PATH"
+	cria "$OUTRO" disputada
+	[ "$status" -eq 0 ]
+	[ "$output" = "$OUTRO/.claude/worktrees/disputada" ]
+	[ "$(git -C "$OUTRO" config --get branch.worktree-disputada.claudeWorktree)" = "$(git -C "$output" rev-parse --path-format=absolute --absolute-git-dir)" ]
+}
+
+@test "a trava do .git/config que nunca sai falha em tempo limitado, desfaz tudo e não a apaga" {
+	no_checkout 'touch config.lock'
+	SECONDS=0
+	cria "$OUTRO" travada
+	[ "$SECONDS" -lt 30 ]
+	[ "$status" -eq 1 ]
+	[ -z "$output" ]
+	[[ $stderr == *"continua travada"*"$OUTRO/.git/config.lock"* ]] || false
+	[ -e "$OUTRO/.git/config.lock" ]
+	[ ! -e "$OUTRO/.claude/worktrees/travada" ]
+	[ -z "$(git -C "$OUTRO" branch --list worktree-travada)" ]
+	[ "$(git -C "$OUTRO" worktree list --porcelain | grep -c '^worktree ')" -eq 1 ]
+}
+
+@test "a trava que o git não pode criar, sem outro processo, falha sem esperar por ela" {
+	no_checkout 'chmod 555 .'
+	cria "$OUTRO" sem-permissao
+	chmod 755 "$OUTRO/.git"
+	[ "$status" -eq 1 ]
+	[[ $stderr == *"could not lock config file"*"Permission denied"* ]] || false
+	[[ $stderr != *"continua travada"* ]] || false
+}
+
+@test "a trava que nunca sai não desfaz a worktree que outra sessão retomou durante a espera" {
+	no_checkout 'touch config.lock'
+	mkdir fachada
+	printf '#!/bin/sh\n%s\nexec /bin/sleep 1\n' "$(segunda mesma)" >fachada/sleep
+	chmod +x fachada/sleep
+	PATH="$PWD/fachada:$PATH"
+	cria "$OUTRO" mesma
+	[ "$status" -eq 1 ]
+	[ "$(cat segunda.rc)" -eq 0 ]
+	[ "$(cat "$OUTRO/.claude/worktrees/mesma/arquivo")" = trabalho ]
+	[[ $stderr == *"outra sessão já retomou"* ]] || false
+}

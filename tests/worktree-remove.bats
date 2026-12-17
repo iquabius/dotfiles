@@ -167,3 +167,79 @@ remove() {
 	[ ! -e "$WT" ]
 	[ -z "$(git -C "$REPO" branch --list worktree-de-dentro)" ]
 }
+
+# sleep_de_fachada <comandos> — põe na frente do PATH um sleep que só roda os
+# comandos, no git dir do $REPO: eles acontecem quando o hook espera pela
+# trava, e não depois de um tempo, que numa máquina lenta passaria antes da
+# escrita testada.
+sleep_de_fachada() {
+	mkdir fachada
+	printf '#!/bin/sh\ncd "%s/.git" || exit 1\n%s\n' "$REPO" "$1" >fachada/sleep
+	chmod +x fachada/sleep
+	PATH="$PWD/fachada:$PATH"
+}
+
+@test "a trava do .git/config que outro processo solta logo não deixa a seção do ramo" {
+	cria disputada
+	git -C "$REPO" config branch.worktree-disputada.remote origin
+	sleep_de_fachada 'rm config.lock'
+	touch "$REPO/.git/config.lock"
+	remove "$WT"
+	[ "$status" -eq 0 ]
+	[ ! -e "$WT" ]
+	[ -z "$(git -C "$REPO" branch --list worktree-disputada)" ]
+	[ -z "$(git -C "$REPO" config --get-regexp '^branch\.worktree-disputada\.')" ]
+}
+
+@test "a trava do .git/config que nunca sai: a remoção conclui em tempo limitado, avisa e não a apaga" {
+	cria travada
+	touch "$REPO/.git/config.lock"
+	SECONDS=0
+	remove "$WT"
+	[ "$SECONDS" -lt 30 ]
+	[ "$status" -eq 0 ]
+	[[ $stderr == *"'branch.worktree-travada' ficou"* ]] || false
+	[ -e "$REPO/.git/config.lock" ]
+	[ ! -e "$WT" ]
+	[ -z "$(git -C "$REPO" branch --list worktree-travada)" ]
+}
+
+@test "a seção que não sai por outro erro, e não pela trava, não faz a remoção esperar" {
+	cria outro-erro
+	sleep_de_fachada "touch '$PWD/esperou'; exec /bin/sleep 0.1"
+	cat >fachada/git <<-FIM
+		#!/bin/sh
+		case " \$* " in
+		*" branch -D "*) touch "$REPO/.git/config.lock" ;;
+		*" --remove-section "*) echo "error: outro" >&2 && exit 1 ;;
+		esac
+		exec "$(command -v git)" "\$@"
+	FIM
+	chmod +x fachada/git
+	remove "$WT"
+	[ "$status" -eq 0 ]
+	[[ $stderr == *"error: outro"*"'branch.worktree-outro-erro' ficou"* ]] || false
+	[ ! -e esperou ]
+}
+
+@test "o ramo recriado enquanto a remoção espera a trava fica com a configuração dele" {
+	cria renascida
+	sleep_de_fachada 'rm config.lock
+git --git-dir=. branch worktree-renascida main
+git --git-dir=. config branch.worktree-renascida.claudeWorktree nova'
+	touch "$REPO/.git/config.lock"
+	remove "$WT"
+	[ "$status" -eq 0 ]
+	git -C "$REPO" show-ref --quiet --verify refs/heads/worktree-renascida
+	[ "$(git -C "$REPO" config --get branch.worktree-renascida.claudeWorktree)" = nova ]
+}
+
+@test "o ramo que o git recusa apagar fica com a configuração dele" {
+	cria emprestado
+	git -C "$REPO" config branch.worktree-emprestado.remote origin
+	git -C "$WT" switch -q -c outro-ramo
+	git -C "$REPO" worktree add -q "$BATS_TEST_TMPDIR/outra" worktree-emprestado
+	remove "$WT"
+	[ "$status" -eq 0 ]
+	[ "$(git -C "$REPO" config --get branch.worktree-emprestado.remote)" = origin ]
+}
